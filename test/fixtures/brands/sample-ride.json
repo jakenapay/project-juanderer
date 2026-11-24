@@ -1,0 +1,47 @@
+{
+  "brand": {
+    "id": "pillionaire",
+    "name": "Pillionaire Rides",
+    "tagline": "Your seat behind the rider",
+    "logo": "/brand/sample-ride/logo.svg",
+    "credit": {
+      "name": "Pillionaire Labs",
+      "url": "https://example.com/"
+    }
+  },
+  "gameplay": {
+    "service": "passenger",
+    "cheats": false
+  },
+  "theme": {
+    "primary": "#d6336c",
+    "secondary": "#0b7285",
+    "accent": "#0b7285",
+    "shirt": "#d6336c",
+    "helmet": "#f8f9fa",
+    "bike": "#0b7285",
+    "box": "",
+    "houseWall": "#d5eef0",
+    "houseRoof": "#a61e4d",
+    "houseShare": 0.45
+  },
+  "billboards": {
+    "density": 0.6,
+    "ads": [
+      {
+        "image": "/brand/sample-ride/ad-1.svg"
+      },
+      {
+        "image": "/brand/sample-ride/ad-2.svg"
+      },
+      {
+        "title": "Late again?",
+        "subtitle": "Not with Pillionaire Rides"
+      },
+      {
+        "title": "Moonbean & Sons Coffee",
+        "subtitle": "Two sips and you're there"
+      }
+    ]
+  }
+}

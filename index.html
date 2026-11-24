@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loading…</title>
+<meta name="theme-color" content="#4f5bd5">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/src/style.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito+Sans:wght@400;600;700&display=swap">
+
+</head><body>
+<div id="hud">
+  <div id="clock" class="panel" title="Time of day · weather"><span id="wxIcon"></span><span id="clkTime">09:00</span><span id="wxName">Clear</span><span id="cash" title="Money">$200</span><span id="fpsVal" hidden></span></div>
+  <div id="cruiseChip" class="panel" hidden><span class="cdot"></span><b>AFK cruise</b><span>K or W A S D to take over</span></div>
+  <button id="jobChip" class="panel" type="button" hidden title="Show the route"><span id="jcIcon"></span><span id="jcTxt"></span><span id="jcTime"></span></button>
+  <div id="mapWrap" class="panel">
+    <canvas id="mini" aria-label="Minimap"></canvas>
+    <div id="gpsBtns">
+      <button class="gps" data-gps="gas" aria-pressed="false" title="GPS: nearest gas station" aria-label="Route to nearest gas station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="9" height="17" rx="1.5"/><line x1="4" y1="9" x2="13" y2="9"/><path d="M13 7h3a2 2 0 0 1 2 2v7a1.5 1.5 0 0 0 3 0V10l-2.2-2.2"/></svg></button>
+      <button class="gps" data-gps="shop" aria-pressed="false" title="GPS: nearest mechanic" aria-label="Route to nearest mechanic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.3-.4-.4-2.3z"/></svg></button>
+      <button class="gps" data-gps="food" aria-pressed="false" title="GPS: nearest food" aria-label="Route to nearest food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3H17"/></svg></button>
+      <button class="gps" data-gps="home" aria-pressed="false" title="GPS: your home (or the nearest for sale)" aria-label="Route to home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5M6.5 9.5V19h11V9.5"/><path d="M10 19v-5h4v5"/></svg></button>
+    </div>
+    <button id="gpsToggle" type="button" aria-expanded="false" aria-label="GPS destinations" title="GPS"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
+    <div id="gpsInfo" hidden></div>
+  </div>
+  <div id="hint" class="panel">Drag to orbit · scroll to zoom · click a free bay to auto-park</div>
+  <div id="headunit" hidden>
+    <div class="hu-top"><span>AUTOPARK</span><span id="huGears"><b data-g="P">P</b><b data-g="R">R</b><b data-g="N">N</b><b data-g="D">D</b></span></div>
+    <canvas id="huCanvas"></canvas>
+    <div id="huStatus" class="hu-status"></div>
+  </div>
+  <div id="apToast" class="panel" hidden></div>
+  <div id="parkMenu" class="panel" hidden><div class="pm-title">Park here</div><div id="pmOpts"></div></div>
+
+  <div id="scrim" hidden></div>
+  <div id="dock">
+    <div id="btnWrap">
+      <div id="controls" class="panel menu" hidden>
+        <div class="row"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Ride &amp; steer</div>
+        <div class="row"><span class="keys"><kbd>Space</kbd></span> Drift (handbrake)</div>
+        <div class="row"><span class="keys"><kbd>Shift</kbd></span> Boost</div>
+        <div class="row"><span class="keys"><kbd>[</kbd><kbd>]</kbd></span> Rotate camera</div>
+        <div class="row"><span class="keys"><kbd>Q</kbd><kbd>E</kbd></span> Signal L / R</div>
+        <div class="row"><span class="keys"><kbd>X</kbd></span> Hazard lights</div>
+        <div class="row"><span class="keys"><kbd>Z</kbd></span> Horn</div>
+        <div class="row"><span class="keys"><kbd>C</kbd></span> Headlights (auto at night)</div>
+        <div class="row"><span class="keys"><kbd>G</kbd></span> Refuel / repair / eat / buy home (when stopped there)</div>
+        <div class="row"><span class="keys"><kbd>T</kbd></span> Tow (out of fuel / broken down)</div>
+        <div class="row"><span class="keys"><kbd>M</kbd></span> Sound on / off</div>
+        <div class="row"><span class="keys"><kbd>J</kbd></span> Jobs (earn money)</div>
+        <div class="row"><span class="keys"><kbd>P</kbd></span> Photo mode</div>
+        <div class="row"><span class="keys"><kbd>R</kbd></span> Radio on / off</div>
+        <div class="row"><span class="keys"><kbd>K</kbd></span> AFK cruise (relax, it rides itself)</div>
+        <div class="row"><span class="keys"><kbd>Click</kbd></span> Auto-park in a free bay</div>
+      </div>
+      <div id="mainMenu" class="panel menu" hidden></div>
+      <div id="settingsMenu" class="panel menu" hidden></div>
+      <div id="jobsMenu" class="panel menu" hidden></div>
+      <div id="envMenu" class="panel menu" hidden>
+        <div class="menu-sec"><span class="lbl">Ground</span><div class="chips" id="groundChips"></div></div>
+        <div class="menu-sec"><span class="lbl">Road</span><div class="chips" id="roadChips"></div></div>
+      </div>
+      <div id="dockBtns">
+        <button id="menuBtn" class="iconbtn" aria-pressed="false" aria-label="Menu" title="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg>
+        </button>
+        <button id="kbdBtn" class="iconbtn" aria-pressed="false" aria-label="Toggle controls" title="Controls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="6" width="19" height="12" rx="2.2"/>
+            <line x1="6" y1="9.5" x2="6" y2="9.5"/><line x1="9" y1="9.5" x2="9" y2="9.5"/><line x1="12" y1="9.5" x2="12" y2="9.5"/><line x1="15" y1="9.5" x2="15" y2="9.5"/><line x1="18" y1="9.5" x2="18" y2="9.5"/>
+            <line x1="7.5" y1="12.5" x2="7.5" y2="12.5"/><line x1="10.5" y1="12.5" x2="10.5" y2="12.5"/><line x1="13.5" y1="12.5" x2="13.5" y2="12.5"/><line x1="16.5" y1="12.5" x2="16.5" y2="12.5"/>
+            <line x1="8" y1="15.3" x2="16" y2="15.3"/>
+          </svg>
+        </button>
+        <button id="sndBtn" class="iconbtn" aria-pressed="false" aria-label="Sound on/off" title="Sound (M)">
+          <svg id="sndIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/>
+          </svg>
+        </button>
+        <button id="roadBtn" class="iconbtn" aria-pressed="false" aria-label="Ground &amp; roads" title="Ground &amp; roads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 21 L10 3"/><path d="M16.5 21 L14 3"/>
+            <line x1="12" y1="4.5" x2="12" y2="7"/><line x1="12" y1="10" x2="12" y2="12.5"/><line x1="12" y1="15.5" x2="12" y2="18.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gauges">
+  <button id="speedo" class="panel" type="button" title="Switch km/h / mph" aria-label="Speed — tap to switch units"><span id="spdVal">0</span><span id="spdUnit">km/h</span></button>
+  <div id="gcol">
+  <div id="hunger" class="panel" title="Rider hunger — eat at a convenience store or restaurant">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 7v3H17"/>
+    </svg>
+    <div id="hgBar"><div id="hgFill"></div></div>
+    <span id="hgPct">100%</span>
+  </div>
+  <div id="health" class="panel" title="Bike condition">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.3-.4-.4-2.3z"/>
+    </svg>
+    <div id="hpBar"><div id="hpFill"></div></div>
+    <span id="hpPct">100%</span>
+  </div>
+  <div id="fuel" class="panel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="4" y="3.5" width="9" height="17" rx="1.5"/><line x1="4" y1="9" x2="13" y2="9"/>
+      <path d="M13 7h3a2 2 0 0 1 2 2v7a1.5 1.5 0 0 0 3 0V10l-2.2-2.2"/>
+    </svg>
+    <div id="fuelBar"><div id="fuelFill"></div></div>
+    <span id="fuelPct">100%</span>
+  </div>
+  </div>
+  </div>
+  <div id="fuelHint" class="panel" hidden></div>
+</div>
+<div id="fade"></div>
+<div id="splash" aria-hidden="true"><img id="spLogo" alt="" hidden><div id="spName"></div><div id="spTag"></div></div>
+<div id="photoHint" hidden><span id="phTxt">Photo mode · drag to look · scroll to zoom · WASD move · R / F up / down</span><button id="phShot" class="pri" type="button">Save picture</button><button id="phExit" type="button">Exit</button></div>
+<div id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+  <div class="tut-card">
+    <div class="tut-head"><span id="tutIco" class="tut-ico"></span><span id="tutStep" class="tut-step"></span></div>
+    <h2 id="tutTitle"></h2>
+    <div id="tutBody" class="tut-body"></div>
+    <div id="tutDots" class="tut-dots" aria-hidden="true"></div>
+    <div class="tut-row"><button id="tutSkip" type="button" class="tut-skip">Skip</button><button id="tutBack" type="button">Back</button><button id="tutNext" type="button" class="pri">Next</button></div>
+  </div>
+</div>
+<div id="touch" hidden>
+  <div id="tLights">
+    <button class="tb tl" data-k="KeyQ" data-lt="L" aria-label="Left turn signal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l-6 6 6 6"/><path d="M4 12h16"/></svg></button>
+    <button class="tb tl" data-k="KeyX" data-lt="H" aria-label="Hazard lights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 15.5H3z"/><path d="M12 9.5l4 7H8z"/></svg></button>
+    <button class="tb tl" data-k="KeyE" data-lt="R" aria-label="Right turn signal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l6 6-6 6"/><path d="M20 12H4"/></svg></button>
+    <button class="tb tl" data-k="KeyC" data-lt="B" aria-label="Headlights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6.5c4.5 0 7 2.5 7 5.5s-2.5 5.5-7 5.5z"/><path d="M9.5 8H3.5M9.5 12H3.5M9.5 16H3.5"/></svg></button>
+    <button id="camReset" class="tb tl" type="button" hidden aria-label="Reset camera view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><circle cx="12" cy="12" r="2"/></svg></button>
+  </div>
+  <div id="tJoy" aria-label="Joystick: push up to go, down to brake, sideways to steer"><div id="tJoyKnob"></div></div>
+  <div id="tSteer"><button class="tb" data-k="KeyA" aria-label="Steer left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="tb" data-k="KeyD" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div id="tActs"><button class="tb" data-k="Space">Drift</button><button class="tb" data-k="KeyG">G</button><button class="tb" data-k="KeyT">Tow</button><button class="tb" data-k="KeyZ">Horn</button></div>
+  <div id="tPedals"><button id="tBrake" class="tb" data-k="KeyS">Brake</button><button id="tGas" class="tb" data-k="KeyW">Gas</button></div>
+</div>
+
+<script src="/vendor/three.min.js"></script>
+<script type="module" src="/src/main.ts"></script>
+
+</body></html>

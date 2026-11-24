@@ -1,0 +1,32 @@
+{
+  "brand": {
+    "id": "rider",
+    "name": "City Rider",
+    "tagline": "Keep the city moving",
+    "logo": "",
+    "credit": {
+      "name": "",
+      "url": ""
+    }
+  },
+  "gameplay": {
+    "service": "both",
+    "cheats": false
+  },
+  "theme": {
+    "primary": "#4f5bd5",
+    "secondary": "#232a45",
+    "accent": "",
+    "shirt": "",
+    "helmet": "",
+    "bike": "",
+    "box": "",
+    "houseWall": "",
+    "houseRoof": "",
+    "houseShare": 0.5
+  },
+  "billboards": {
+    "density": 0.35,
+    "ads": []
+  }
+}

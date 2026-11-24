@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+<rect width="1024" height="512" fill="#0b7285"/><path d="M1024 0v512H560L760 0z" fill="#d6336c"/>
+<g transform="translate(690 235) scale(1.45)"><circle cx="0" cy="70" r="34" fill="none" stroke="#fff0f6" stroke-width="9.520000000000001"/><circle cx="170" cy="70" r="34" fill="none" stroke="#fff0f6" stroke-width="9.520000000000001"/><path d="M0 70l52-52h70l48 52M62 18L44 0H14M122 18l12-30h34" fill="none" stroke="#fff0f6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="96" cy="-38" r="20" fill="#fcc419"/><path d="M84-16l-22 34h52l6-34z" fill="#fcc419"/></g>
+<text x="50" y="165" font-family="Verdana,Arial,sans-serif" font-size="80" font-weight="700" fill="#fff0f6">Skip the</text><text x="50" y="260" font-family="Verdana,Arial,sans-serif" font-size="80" font-weight="700" fill="#fcc419">traffic</text>
+<text x="50" y="340" font-family="Verdana,Arial,sans-serif" font-size="34" font-weight="700" fill="#fff0f6">Hop on behind us</text><text x="50" y="462" font-family="Verdana,Arial,sans-serif" font-size="42" font-weight="700" fill="#fff0f6">Pillionaire Rides</text>
+</svg>

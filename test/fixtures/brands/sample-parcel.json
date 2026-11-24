@@ -1,0 +1,47 @@
+{
+  "brand": {
+    "id": "tumbleroo",
+    "name": "Tumbleroo Parcels",
+    "tagline": "Parcels that hop across town",
+    "logo": "/brand/sample-parcel/logo.svg",
+    "credit": {
+      "name": "Tumbleroo Games Dept.",
+      "url": ""
+    }
+  },
+  "gameplay": {
+    "service": "delivery",
+    "cheats": false
+  },
+  "theme": {
+    "primary": "#e8590c",
+    "secondary": "#12355b",
+    "accent": "#f59f00",
+    "shirt": "#e8590c",
+    "helmet": "#12355b",
+    "bike": "#12355b",
+    "box": "#12355b",
+    "houseWall": "#f7d9b5",
+    "houseRoof": "#12355b",
+    "houseShare": 0.6
+  },
+  "billboards": {
+    "density": 0.4,
+    "ads": [
+      {
+        "image": "/brand/sample-parcel/ad-1.svg"
+      },
+      {
+        "image": "/brand/sample-parcel/ad-2.svg"
+      },
+      {
+        "title": "Lost a sock?",
+        "subtitle": "Moonbean Laundry delivers it back"
+      },
+      {
+        "title": "Noodle Nook",
+        "subtitle": "Hot bowls, delivered by Tumbleroo"
+      }
+    ]
+  }
+}

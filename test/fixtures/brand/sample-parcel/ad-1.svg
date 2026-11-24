@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
+<rect width="1024" height="512" fill="#e8590c"/><path d="M0 512 1024 330v182z" fill="#12355b"/>
+<g transform="translate(690 70) scale(2.3)"><path d="M0 28 60 0l60 28v66l-60 30L0 94z" fill="#fff4e6"/><path d="M0 28l60 30 60-30M60 58v66" fill="none" stroke="#12355b" stroke-width="7" stroke-linejoin="round"/><path d="M28 14l60 30" stroke="#12355b" stroke-width="7"/></g>
+<text x="56" y="165" font-family="Verdana,Arial,sans-serif" font-size="86" font-weight="700" fill="#fff4e6">Same-day</text><text x="56" y="265" font-family="Verdana,Arial,sans-serif" font-size="86" font-weight="700" fill="#fff4e6">parcels</text>
+<text x="56" y="340" font-family="Verdana,Arial,sans-serif" font-size="36" font-weight="700" fill="#12355b">Across town before lunch</text>
+<text x="56" y="462" font-family="Verdana,Arial,sans-serif" font-size="46" font-weight="700" fill="#ffd43b">Tumbleroo Parcels</text>
+</svg>

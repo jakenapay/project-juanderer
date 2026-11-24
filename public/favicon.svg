@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- neutral first-paint icon: the game swaps in the brand's own at boot -->
+  <rect width="64" height="64" rx="14" fill="#4f5bd5"/>
+  <circle cx="18" cy="42" r="9" fill="none" stroke="#fff" stroke-width="5"/><circle cx="46" cy="42" r="9" fill="none" stroke="#fff" stroke-width="5"/>
+  <path d="M18 42l10-14h12l6 14M30 28l-4-7h-6M40 28l3-7h6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,33 @@
+{
+  "brand": {
+    "id": "jollibee",
+    "name": "Jollibee",
+    "tagline": "Bida ang saya",
+    "logo": "/brands/jollibee/logo.svg",
+    "credit": { "name": "", "url": "" }
+  },
+  "gameplay": {
+    "service": "delivery",
+    "cheats": true
+  },
+  "theme": {
+    "primary": "#ffc522",
+    "secondary": "#e5173f",
+    "accent": "#e5173f",
+    "shirt": "#e5173f",
+    "helmet": "#ffc522",
+    "bike": "#e5173f",
+    "box": "#e5173f",
+    "houseWall": "#fff1c7",
+    "houseRoof": "#e5173f",
+    "houseShare": 0.4
+  },
+  "billboards": {
+    "density": 0.4,
+    "ads": [
+      { "title": "Chickenjoy", "subtitle": "Delivered hot to your door" },
+      { "title": "Jolly Spaghetti", "subtitle": "A Jollibee favorite" },
+      { "title": "Peach Mango Pie", "subtitle": "Sweet, warm, and on its way" }
+    ]
+  }
+}

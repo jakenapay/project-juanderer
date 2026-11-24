@@ -1,0 +1,86 @@
+// This repo's brand: the one file that rebrands the game. See "App settings" in the README.
+// Save it, and `npm run dev` reloads the game. For the live site, run `npm run build` and upload dist/ again.
+//
+// How to write values (JSON with comments):
+//   - Text and colours go in double quotes: "City Rider", "#4f5bd5"
+//   - Numbers and true/false go WITHOUT quotes: 0.35, false
+//   - No comma after the last item in a { } or [ ]
+//   - Lines starting with // are comments, for people only; the game ignores them
+//   - "" (empty) means "use the default"
+// These values are built into the game and anyone can read them. Never put a secret here.
+{
+  "brand": {
+    // Keeps this brand's saves separate in the browser. Lowercase letters, digits, - and _ only, up to 40 characters.
+    // Required. Never change it on a live game: every player would start over.
+    // Examples: "rider", "acme-delivery", "noodle_nook"
+    "id": "rider",
+
+    // The brand's name: page title, loading screen, menu, tutorial, delivery box, billboards. Up to 40 characters. Required.
+    // Examples: "City Rider", "Acme Delivery"
+    "name": "City Rider",
+
+    // A short line under the name on the loading screen and menu. Up to 70 characters. "" shows "Keep the city moving".
+    // Examples: "Keep the city moving", "Hot food, fast"
+    "tagline": "Keep the city moving",
+
+    // The logo: a file in public/brand/ (written as /brand/...) or an https:// link. "" shows no logo.
+    // A square-ish SVG or PNG with a transparent background works best.
+    // Examples: "/brand/logo.svg", "/brand/logo.png", "https://cdn.example.com/logo.png"
+    "logo": "",
+
+    // An optional "Made by" row in the menu. No name, no row. The link needs a name, and must start with https://
+    // Example: { "name": "Acme Games", "url": "https://example.com" }
+    "credit": { "name": "", "url": "" }
+  },
+
+  "gameplay": {
+    // Which jobs the game offers: "delivery" (parcels from restaurants to houses), "passenger" (rides), or "both".
+    "service": "both",
+
+    // true adds the cheat codes paldo (+$1,000) and omsim (full fuel, food and health). false leaves them out of the game.
+    // Keep false for clients. No quotes: true or false.
+    "cheats": false
+  },
+
+  "theme": {
+    // Colours are "#rgb" or "#rrggbb", in quotes. Pick them on a colour picker, or use the client's brand guide.
+    // Any colour left "" is worked out from primary and secondary, so those two are enough to start.
+
+    // Loading screen, text billboards, tab icon. Examples: "#4f5bd5" (blue), "#ff6600" (orange), "#e5173f" (red)
+    "primary": "#4f5bd5",
+    // Billboard frames, delivery-box trim. Examples: "#232a45" (navy), "#12355b", "#1f2229"
+    "secondary": "#232a45",
+    // Buttons, gauges and highlights in the menus and HUD. "" = primary. Example: "#f59f00"
+    "accent": "",
+    // The rider's shirt. "" = primary. Example: "#e8590c"
+    "shirt": "",
+    // The rider's helmet. "" = secondary. Example: "#ffffff"
+    "helmet": "",
+    // The motorcycle's tank and covers. "" = primary. Example: "#12355b"
+    "bike": "",
+    // The delivery box on the back of the bike. "" = secondary. Example: "#e5173f"
+    "box": "",
+    // Walls of the houses painted in the brand's colours. "" = a pale tint of primary. Example: "#fff1c7"
+    "houseWall": "",
+    // Roofs of those houses. "" = secondary tinted with primary. Example: "#9c5a4a"
+    "houseRoof": "",
+    // How many houses wear the brand's colours, from 0 (none) to 1 (all). No quotes. Examples: 0, 0.5, 1
+    "houseShare": 0.5
+  },
+
+  "billboards": {
+    // How many city blocks try to place a billboard, from 0 (none) to 1 (as many as fit). No quotes. Examples: 0, 0.35, 1
+    "density": 0.35,
+
+    // The ads, shown in turn across the billboards. [] = one ad with the brand's name and tagline.
+    // Each ad is an image or text:
+    //   { "image": "/brand/ad-1.png" }                                   image: 1024 x 512 px (2:1) PNG, JPG, WebP or SVG
+    //   { "title": "Fresh noodles", "subtitle": "Delivered in 20 minutes" }   text: title up to 48 characters, subtitle up to 70
+    // Example with both:
+    //   "ads": [
+    //     { "image": "/brand/ad-1.png" },
+    //     { "title": "Fresh noodles", "subtitle": "Delivered in 20 minutes" }
+    //   ]
+    "ads": []
+  }
+}

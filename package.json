@@ -1,0 +1,26 @@
+{
+  "name": "white-label-rider",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:jollibee": "vite --open /?skin=jollibee",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test --test-concurrency=1 test/parts.test.mjs test/brand.test.mjs test/smoke.test.mjs test/jobs.test.mjs test/billboards.test.mjs test/theme.test.mjs test/controls.test.mjs test/brand-config.test.mjs",
+    "test:unit": "node --test test/parts.test.mjs test/brand.test.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck:game": "tsc --noEmit -p tsconfig.game.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/three": "^0.128.0",
+    "playwright-core": "^1.64.1",
+    "typescript": "^7.0.2",
+    "vite": "^5.4.10"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
