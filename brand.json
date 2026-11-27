@@ -46,10 +46,10 @@
     // Colours are "#rgb" or "#rrggbb", in quotes. Pick them on a colour picker, or use the client's brand guide.
     // Any colour left "" is worked out from primary and secondary, so those two are enough to start.
 
-    // Loading screen, text billboards, tab icon. Examples: "#4f5bd5" (blue), "#ff6600" (orange), "#e5173f" (red)
-    "primary": "#4f5bd5",
-    // Billboard frames, delivery-box trim. Examples: "#232a45" (navy), "#12355b", "#1f2229"
-    "secondary": "#232a45",
+    // Loading screen, text billboards, tab icon. Default: "#f6c900" (NuWorks yellow). Examples: "#4f5bd5" (blue), "#ff6600" (orange), "#e5173f" (red)
+    "primary": "#f6c900",
+    // Billboard frames, delivery-box trim. Default: "#0a0a0a" (NuWorks black). Examples: "#232a45" (navy), "#12355b", "#1f2229"
+    "secondary": "#0a0a0a",
     // Buttons, gauges and highlights in the menus and HUD. "" = primary. Example: "#f59f00"
     "accent": "",
     // The rider's shirt. "" = primary. Example: "#e8590c"

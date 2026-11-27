@@ -41,7 +41,7 @@
     if(!Object.prototype.hasOwnProperty.call(MODES,service)){ warn("gameplay.service",E["gameplay.service"],'is not delivery, passenger or both, using "both"'); service="both"; }
     let cheats=false; { const c=E["gameplay.cheats"]; if(c===true) cheats=true; else if(!missing(c)&&c!==false) warn("gameplay.cheats",c,"is not true or false, leaving the cheats off"); }
 
-    const primary=color("theme.primary","#4f5bd5"), secondary=color("theme.secondary","#232a45"), accent=color("theme.accent",primary);
+    const primary=color("theme.primary","#f6c900"), secondary=color("theme.secondary","#0a0a0a"), accent=color("theme.accent",primary);
     const colors={primary,secondary,accent, shirt:color("theme.shirt",primary), helmet:color("theme.helmet",secondary), bike:color("theme.bike",primary), box:color("theme.box",secondary),
       houseWall:color("theme.houseWall",mix(primary,"#f4efe6",0.68)), houseRoof:color("theme.houseRoof",mix(secondary,primary,0.25)),
       onPrimary:textOn(primary), onSecondary:textOn(secondary), onAccent:textOn(accent), accentInk:inkOf(accent), gauge:contrast(accent,"#ffffff")>=1.6?accent:inkOf(accent)};   // a pale accent would vanish as a gauge fill

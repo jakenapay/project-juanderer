@@ -59,7 +59,7 @@ test("bad settings and markup in brand text can't break the page", { timeout: 60
     const { page, errors, snap } = await openGame(browser, s.url, { tutorialDone: false, save: baseSave() });
     const v = await snap();
     assert.equal(v.brand.service, "both", "unknown mode falls back");
-    assert.equal(v.brand.colors.primary, "#4f5bd5", "bad colour falls back");
+    assert.equal(v.brand.colors.primary, "#f6c900", "bad colour falls back");
     assert.equal(v.brand.billboardDensity, 0.35, "bad density falls back");
     assert.ok(v.offers.length === 0 || v.offers.every(t => ["taxi", "parcel"].includes(t)));
     await page.waitForTimeout(600);

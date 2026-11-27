@@ -4,9 +4,9 @@
     --ink:#2b2f45;
     --panel:rgba(255,255,255,.62);
     --panel-brd:rgba(43,47,69,.12);
-    --accent:#4f5bd5;        /* --primary, --secondary, --accent, --on-accent and --accent-ink are set from BRAND at boot (src/game/00-brand.js) */
-    --on-accent:#fff;        /* text on an accent background: white or near-black, whichever reads */
-    --accent-ink:#4f5bd5;    /* the accent as text on the light panels, darkened until it is readable */
+    --accent:#f6c900;        /* --primary, --secondary, --accent, --on-accent and --accent-ink are set from BRAND at boot (src/game/00-brand.js) */
+    --on-accent:#1b1e2e;     /* text on an accent background: white or near-black, whichever reads */
+    --accent-ink:#876f00;    /* the accent as text on the light panels, darkened until it is readable */
     --muted:#5a6079;
     --key:rgba(43,47,69,.08);
     color-scheme: light;

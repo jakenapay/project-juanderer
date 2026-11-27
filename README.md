@@ -192,8 +192,8 @@ Keep in mind that the more a client's repo differs from the template, the harder
 | `brand.credit.url` | none | Optional `https://` link for that row. It needs a credit name. |
 | `gameplay.service` | `"both"` | `"delivery"`, `"passenger"` or `"both"`. Which jobs are offered, in the J panel and AFK cruise alike. |
 | `gameplay.cheats` | `false` | `true` adds the typed codes `paldo` (+$1,000) and `omsim` (full fuel, hunger, health). Off, the codes aren't in the build at all. Leave it off for clients. |
-| `theme.primary` | `"#4f5bd5"` | Loading screen background, text billboards, tab icon, source of the derived colours. |
-| `theme.secondary` | `"#232a45"` | Billboard frames and bands, box trim, source of the derived colours. |
+| `theme.primary` | `"#f6c900"` (NuWorks yellow) | Loading screen background, text billboards, tab icon, source of the derived colours. |
+| `theme.secondary` | `"#0a0a0a"` (NuWorks black) | Billboard frames and bands, box trim, source of the derived colours. |
 | `theme.accent` | primary | HUD and menus. Text on it picks white or near-black for itself; as text on the light panels it is darkened until readable, and gauges use that darker shade if the accent is very pale. |
 | `theme.shirt` | primary | The rider's shirt. |
 | `theme.helmet` | secondary | The rider's helmet, and the passenger's spare one. |

@@ -53,7 +53,7 @@ test("BRAND is deeply frozen", () => {
 test("invalid colours fall back with a warning, and never crash", () => {
   for (const bad of ["red", "#12", "#gggggg", "rgb(1,2,3)", "javascript:alert(1)", "#1234567", 123, true, ["#fff"], {}]) {
     const { b, warnings } = brand(theme({ primary: bad, shirt: bad }));
-    assert.equal(b.colors.primary, "#4f5bd5", String(bad));
+    assert.equal(b.colors.primary, "#f6c900", String(bad));
     assert.equal(b.colors.shirt, b.colors.primary);
     assert.equal(warnings.length, 2, String(bad));
   }
@@ -64,7 +64,7 @@ test('colours are normalised; "" means the default, with no warning', () => {
   assert.equal(brand(theme({ primary: "ff6600" })).b.colors.primary, "#ff6600");
   assert.equal(brand(theme({ primary: " #FF6600 " })).b.colors.primary, "#ff6600");
   const { b, warnings } = brand(theme({ primary: "", shirt: "" }));
-  assert.equal(b.colors.primary, "#4f5bd5");
+  assert.equal(b.colors.primary, "#f6c900");
   assert.deepEqual(warnings, []);
 });
 
