@@ -3,19 +3,26 @@
   // a save can be old, damaged or edited by hand, and some of it reaches the page as HTML. Only values the game could have written get through; anything else falls back to its default
   function cleanSave(s){ if(!s||typeof s!=="object"||Array.isArray(s)) return null;
     const num=(v,lo,hi)=>typeof v==="number"&&Number.isFinite(v)&&v>=lo&&v<=hi?v:undefined, whole=(v,lo,hi)=>Number.isInteger(v)?num(v,lo,hi):undefined, out={};
-    const CHOICES={view:["near","far"],shadows:[false,"low",true],sharp:["low","auto","high"],aa:[true,false],autoRes:[true,false],fps:[30,60,0],showFps:[true,false],peds:["off","few","many"],traffic:["light","normal","busy"],fines:[true,false],controls:["buttons","joystick"]};
+    const CHOICES={showFps:[true,false],fines:[true,false],controls:["buttons","joystick"]};   // graphics and world density are fixed (40-settings-save.js), so an old save's values for them are dropped
     out.seed=num(s.seed,1,4294967295); out.money=num(s.money,-1e12,1e12); out.x=num(s.x,-1e7,1e7); out.z=num(s.z,-1e7,1e7); out.h=num(s.h,-1e6,1e6);
     out.fuel=num(s.fuel,0,1); out.health=num(s.health,0,1); out.hunger=num(s.hunger,0,1); out.hour=num(s.hour,0,24);
     if(["clear","cloudy","rain","fog"].includes(s.weather)) out.weather=s.weather; if(typeof s.home==="string") out.home=s.home;
     if(s.stats&&typeof s.stats==="object") out.stats={jobs:whole(s.stats.jobs,0,1e9)??0,earned:num(s.stats.earned,0,1e12)??0,fines:num(s.stats.fines,0,1e12)??0};
     const S=s.settings; if(S&&typeof S==="object"){ const st={}; for(const k in CHOICES) if(CHOICES[k].includes(S[k])) st[k]=S[k];
-      if(num(S.volume,0,100)!==undefined) st.volume=S.volume; if(whole(S.radioSt,0,99)!==undefined) st.radioSt=S.radioSt;
+      if(num(S.volume,0,100)!==undefined) st.volume=S.volume;
       if(S.cam&&num(S.cam.d,0.1,1000)!==undefined) st.cam={d:S.cam.d,t:num(S.cam.t,-10,10)??1,o:num(S.cam.o,-100,100)??0};
       if(Object.keys(st).length) out.settings=st; }
     return out; }
   let SAVED=null; try{ SAVED=cleanSave(JSON.parse(localStorage.getItem(SAVE_KEY)||"null")); }catch(e){}
   let ownedHome=(SAVED&&typeof SAVED.home==="string"&&/^-?\d+,-?\d+$/.test(SAVED.home))?SAVED.home:null;   // "cx,cz" of the home you bought
-  const SEED=(SAVED&&SAVED.seed) ? SAVED.seed>>>0 : ((Math.random()*1e9)|0)>>>0;   // a saved game keeps its world            // world seed — fresh each load, deterministic per chunk after
+  // AI-CONTEXT(fixed-map): one fixed city for every player and every game, with an edge: MAP_HALF metres each way from the start
+  // (32 × 32 blocks, about 1.3 km across, a 1–2 minute ride). A save from an older, random world can't be placed in this one, so
+  // its position is dropped and the ride starts at the usual spot. The wall at the edge is 47-map-border.js.
+  const MAP_SEED=12345, MAP_HALF=16*CHUNK, MAP_EDGE=MAP_HALF+ROAD_W/2+1.5;   // the edge road stays rideable; the wall stands just past it
+  const inMap=(x,z,m=0)=>Math.abs(x)<=MAP_EDGE-m && Math.abs(z)<=MAP_EDGE-m;
+  if(SAVED && (SAVED.seed>>>0)!==MAP_SEED){ delete SAVED.x; delete SAVED.z; delete SAVED.h; }
+  if(SAVED && typeof SAVED.x==="number" && !inMap(SAVED.x,SAVED.z||0,3)){ delete SAVED.x; delete SAVED.z; delete SAVED.h; }
+  const SEED=MAP_SEED;   // a saved game keeps its world            // world seed — fresh each load, deterministic per chunk after
   const chunks=new Map();                            // "cx,cz" -> {group,circles,boxes,obbs,pumps,tows,placed}
   let TARGET=scene;                                  // builders add their meshes here (a chunk group during generation)
   const _rnd=Math.random;

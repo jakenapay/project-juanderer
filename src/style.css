@@ -54,8 +54,6 @@
   body.touch #hint{display:none;}
   /* the job banner sits in the gap between the dock (left) and the action buttons (right) so nothing overlaps */
   body.touch #jobChip{top:auto;left:112px;transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 106px);max-width:calc(100vw - 112px - 84px);font-size:11px;padding:6px 10px;}
-  /* phones: the auto-park screen sits bottom-left, above the menu button, clear of the minimap and gauges */
-  body.touch #cruiseChip{left:112px;transform:none;max-width:calc(100vw - 112px - 84px);overflow:hidden;} body.touch #cruiseChip span:last-child{display:none;}
   body.touch #mini{width:118px;height:118px;} body.touch #gpsInfo{max-width:118px;} body.touch .gps{height:26px;}
   body.touch #mapWrap{top:calc(env(safe-area-inset-top,0px) + 56px);margin:0 12px;} body.touch #clock{margin:12px;}
   @media (max-width:560px){ #mini{width:118px;height:118px;} #gpsInfo{max-width:118px;} }
@@ -66,17 +64,6 @@
   #jobChip svg{width:19px;height:19px;color:var(--accent-ink);flex:0 0 auto;} #jcTxt{overflow:hidden;text-overflow:ellipsis;}
   #jcTime{font-family:"Fredoka","Nunito Sans",sans-serif;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--accent-ink);}
   #jcTime.late{color:#c4413a;}
-  #cruiseChip{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);padding:7px 14px;display:flex;align-items:center;gap:9px;font:700 12px "Nunito Sans",sans-serif;color:var(--muted);white-space:nowrap;pointer-events:none;}
-  #cruiseChip b{color:var(--ink);font-family:"Fredoka","Nunito Sans",sans-serif;font-size:13.5px;font-weight:600;}
-  .cdot{width:8px;height:8px;border-radius:50%;background:#3f7d55;box-shadow:0 0 0 0 rgba(63,125,85,.5);animation:cpulse 2.2s ease-out infinite;}
-  @keyframes cpulse{0%{box-shadow:0 0 0 0 rgba(63,125,85,.45)}70%{box-shadow:0 0 0 8px rgba(63,125,85,0)}100%{box-shadow:0 0 0 0 rgba(63,125,85,0)}}
-  body.touch #cruiseChip{bottom:calc(env(safe-area-inset-bottom,0px) + 150px);}
-  #jobsMenu{padding:12px 13px;display:flex;flex-direction:column;gap:8px;min-width:262px;max-width:min(88vw,310px);}
-  .job-h{font-family:"Fredoka","Nunito Sans",sans-serif;font-size:15px;font-weight:600;color:var(--ink);} .job-sub{font-size:11.5px;font-weight:600;color:var(--muted);}
-  .job{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;border:1px solid var(--panel-brd);background:var(--key);cursor:pointer;text-align:left;color:var(--ink);font:inherit;}
-  .jk{min-width:20px;height:20px;font-size:11px;padding:0 5px;flex:0 0 auto;}
-  .job:hover,.job:focus-visible{border-color:var(--accent);outline:none;} .job svg{width:22px;height:22px;color:var(--accent-ink);flex:0 0 auto;}
-  .job b{display:block;font-size:13px;} .job small{display:block;font-size:11px;font-weight:600;color:var(--muted);} .job .pay{margin-left:auto;font-family:"Fredoka",sans-serif;font-size:15px;font-weight:600;color:#2f7a4d;}
   #clkTime{font-family:"Fredoka","Nunito Sans",sans-serif;font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;min-width:44px;}
 
   /* bottom-left cluster: keyboard toggle + collapsible controls */
@@ -106,11 +93,6 @@
   .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:transparent;}
   #volRange{width:100%;accent-color:var(--accent);}
   .danger{padding:8px 10px;border-radius:10px;border:1px solid rgba(217,79,69,.35);background:rgba(217,79,69,.08);color:#b83a31;font:700 12px "Nunito Sans",sans-serif;cursor:pointer;}
-  #photoHint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);z-index:20;padding:8px 10px 8px 14px;display:flex;align-items:center;gap:10px;
-    font:700 12px "Nunito Sans",sans-serif;color:var(--muted);background:var(--panel);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--panel-brd);border-radius:14px;max-width:92vw;}
-  #photoHint button{border:none;border-radius:9px;padding:7px 11px;font:700 12px "Nunito Sans",sans-serif;cursor:pointer;background:var(--key);color:var(--ink);white-space:nowrap;}
-  #photoHint button.pri{background:var(--accent);color:var(--on-accent);}
-  body.photo #hud, body.photo #touch{display:none!important;}
   .iconbtn{
     pointer-events:auto;cursor:pointer;
     width:46px;height:46px;border-radius:14px;padding:0;
@@ -146,6 +128,40 @@
   #hpFill{height:100%;width:100%;background:#3f7d55;transition:width .15s linear,background .25s;}
   #hpPct{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:36px;text-align:right;}
   #health.hit{animation:hpHit .35s ease;} @keyframes hpHit{0%{transform:translateX(0)}25%{transform:translateX(-4px)}60%{transform:translateX(3px)}100%{transform:translateX(0)}}
+  /* the round clock: a small pill beside the speedometer (above it on phones), the accent colour in the last 30 s */
+  #roundTimer{position:static;align-self:flex-end;padding:7px 12px;font-family:"Fredoka","Nunito Sans",sans-serif;font-size:16px;font-weight:600;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none;}
+  #roundTimer.low{color:var(--accent-ink);} #roundTimer[hidden],#roundPill[hidden]{display:none;}
+  #roundPill{position:static;align-self:flex-end;padding:7px 12px;font:700 13px "Nunito Sans",sans-serif;color:var(--on-accent);background:var(--accent);border-color:transparent;cursor:pointer;}
+  #roundPill:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  body.touch #roundTimer,body.touch #roundPill{padding:5px 10px;font-size:14px;}
+  /* "Time's up!": a centred card (.tut-card below) */
+  #roundEnd{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:rgba(30,33,52,.38);}
+  #roundEnd[hidden]{display:none;} #roundEnd .tut-card{max-width:360px;text-align:center;}
+  #reTitle{margin:2px 0 0;font-family:"Fredoka","Nunito Sans",sans-serif;font-size:24px;font-weight:600;color:var(--ink);line-height:1.2;}
+  .re-msg{margin:0;font-size:14px;color:var(--muted);}
+  .re-ask{margin:4px 0 0;font-family:"Fredoka","Nunito Sans",sans-serif;font-size:18px;font-weight:600;color:var(--ink);}
+  #roundEnd .tut-card{overflow-y:auto;}
+  .re-total{display:flex;flex-direction:column;gap:0;}
+  .re-total b{font-family:"Fredoka","Nunito Sans",sans-serif;font-size:36px;font-weight:600;line-height:1.1;color:var(--accent-ink);font-variant-numeric:tabular-nums;}
+  .re-total span{font-size:11px;font-weight:700;color:var(--muted);}
+  .re-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+  /* the per-delivery breakdown: a quiet "Details" toggle, collapsed by default */
+  .re-det{align-self:center;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:0;background:none;font:700 12px "Nunito Sans",sans-serif;color:var(--muted);cursor:pointer;}
+  .re-det svg{width:14px;height:14px;transition:transform .2s;} .re-det[aria-expanded="true"] svg{transform:rotate(180deg);}
+  .re-det:hover{color:var(--ink);} .re-det:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px;}
+  .re-log{max-height:min(210px,34vh);overflow-y:auto;border-top:1px solid var(--panel-brd);text-align:left;} .re-log[hidden]{display:none;}
+  .re-log table{width:100%;border-collapse:collapse;font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .re-log th{position:sticky;top:0;background:rgba(255,255,255,.96);padding:5px 4px;font-size:10.5px;font-weight:700;color:var(--muted);text-align:left;}
+  .re-log td{padding:5px 4px;border-top:1px solid var(--panel-brd);vertical-align:top;}
+  .re-log th:nth-child(n+4),.re-log td:nth-child(n+4){text-align:right;white-space:nowrap;} .re-log td:first-child{color:var(--muted);}
+  .re-log td small{display:block;font-size:10.5px;font-weight:700;color:var(--accent-ink);} .re-log tr.miss td,.re-log tr.miss small{color:var(--muted);}
+  .re-log .re-p{margin:8px 0 2px;text-align:center;font-size:12px;}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .re-stats div{display:flex;flex-direction:column;gap:2px;padding:10px 4px;border-radius:12px;background:var(--key);}
+  .re-stats b{font-family:"Fredoka","Nunito Sans",sans-serif;font-size:18px;font-weight:600;color:var(--accent-ink);font-variant-numeric:tabular-nums;}
+  .re-stats span{font-size:11px;font-weight:700;color:var(--muted);}
+  #roundEnd .tut-row{justify-content:center;}
   #speedo{position:static;pointer-events:auto;cursor:pointer;display:flex;align-items:baseline;gap:5px;padding:7px 13px;font:inherit;color:var(--ink);min-width:92px;justify-content:center;}
   #speedo:hover{border-color:var(--accent);} #speedo:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   #spdVal{font-family:"Fredoka","Nunito Sans",sans-serif;font-size:19px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;min-width:30px;text-align:right;}
@@ -155,23 +171,8 @@
   #fuelFill{height:100%;width:100%;background:#3f7d55;transition:width .15s linear,background .25s;}
   #fuelPct{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;min-width:36px;text-align:right;}
   #fuelHint{right:0;bottom:calc(env(safe-area-inset-bottom,0) + 152px);margin:0 16px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--accent-ink);}
-  #headunit{position:absolute;pointer-events:none;top:calc(env(safe-area-inset-top,0px) + 62px);right:0;margin:0 16px;width:260px;border-radius:18px;overflow:hidden;
-    background:var(--panel);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--panel-brd);box-shadow:0 8px 24px rgba(43,47,69,.10);
-    font-family:"Nunito Sans",system-ui,sans-serif;color:var(--ink);}
-  .hu-top{display:flex;justify-content:space-between;align-items:center;padding:9px 13px 7px;font-size:11px;font-weight:800;letter-spacing:1.2px;color:var(--muted);}
-  #huGears{display:flex;gap:8px;font-size:12.5px;letter-spacing:0;} #huGears b{color:#b9bfcf;font-weight:800;transition:color .15s;} #huGears b.on{color:var(--accent-ink);}
-  #huCanvas{display:block;width:260px;height:210px;}
-  .hu-status{padding:8px 13px 11px;font-size:12px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
   body.hasjob:not(.touch) #apToast{top:calc(env(safe-area-inset-top,0px) + 62px);}   /* sits under the job banner only when there is one */
   #apToast{left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%);padding:8px 14px;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;}
-  #parkMenu{position:absolute;transform:translate(-50%,calc(-100% - 16px));padding:9px;display:flex;flex-direction:column;gap:6px;min-width:178px;z-index:5;}
-  .pm-title{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:1px 4px 2px;}
-  #pmOpts{display:flex;flex-direction:column;gap:6px;}
-  .pm-opt{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:11px;border:1px solid var(--panel-brd);background:var(--key);cursor:pointer;
-    font-family:"Fredoka","Nunito Sans",sans-serif;font-size:13.5px;font-weight:500;color:var(--ink);text-align:left;transition:background .12s,color .12s;}
-  .pm-opt svg{width:20px;height:20px;flex:0 0 auto;}
-  .pm-opt small{display:block;font-family:"Nunito Sans",system-ui,sans-serif;font-size:11px;font-weight:600;color:inherit;opacity:.7;font-variant-numeric:tabular-nums;}
-  .pm-opt:hover,.pm-opt:focus-visible{background:var(--accent);color:var(--on-accent);outline:none;}
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:50;}
   #fade.on{opacity:1;}
 
@@ -185,40 +186,27 @@
 
   .mm-dev{text-decoration:none;} .mm-dev b{font-family:"Fredoka","Nunito Sans",sans-serif;color:var(--accent-ink);font-weight:600;}
 
-  /* tutorial card: centred over a dimmed game; the text scrolls inside on short screens, buttons stay put */
-  #tut{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
-    padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:rgba(30,33,52,.38);}
-  #tut[hidden]{display:none;}
+  /* card look (the "Time's up!" card) */
   .tut-card{width:100%;max-width:420px;max-height:100%;display:flex;flex-direction:column;gap:10px;padding:18px 18px 14px;border-radius:20px;
     background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--panel-brd);box-shadow:0 18px 50px rgba(43,47,69,.25);animation:tutIn .22s ease-out;}
   @keyframes tutIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-  .tut-head{display:flex;align-items:center;justify-content:space-between;}
-  .tut-ico{width:42px;height:42px;border-radius:13px;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
-  .tut-ico svg{width:24px;height:24px;}
-  .tut-step{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;}
-  #tutTitle{margin:2px 0 0;font-family:"Fredoka","Nunito Sans",sans-serif;font-size:20px;font-weight:600;color:var(--ink);line-height:1.2;}
-  .tut-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;font-size:14px;line-height:1.5;color:var(--muted);}
-  .tut-body p{margin:0 0 8px;} .tut-body p:last-child{margin-bottom:0;} .tut-body b{color:var(--ink);}
-  .tut-body ul{margin:0;padding-left:18px;} .tut-body li{margin-bottom:6px;} .tut-body kbd{margin-right:2px;}
-  .tut-dots{display:flex;justify-content:center;gap:6px;padding:2px 0;}
-  .tut-dots span{width:7px;height:7px;border-radius:50%;background:var(--key);border:1px solid var(--panel-brd);transition:width .2s,background .2s;}
-  .tut-dots span.on{width:20px;border-radius:4px;background:var(--accent);border-color:transparent;}
   .tut-row{display:flex;gap:8px;align-items:center;}
   .tut-row button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--panel-brd);background:var(--key);color:var(--ink);font:700 14px "Nunito Sans",sans-serif;cursor:pointer;}
   .tut-row button[hidden]{display:none;}
-  .tut-row .tut-skip{margin-right:auto;background:transparent;border-color:transparent;color:var(--muted);padding:0 8px;}
-  #tutBack{margin-left:auto;} .tut-skip:not([hidden])~#tutBack{margin-left:0;}
   .tut-row .pri{background:var(--accent);color:var(--on-accent);border-color:transparent;min-width:96px;}
   .tut-row button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  @media (max-height:460px){ .tut-card{padding:12px 16px 10px;gap:6px;} .tut-ico{width:34px;height:34px;} #tutTitle{font-size:17px;} .tut-row button{min-height:40px;} }
-
-  /* short phone screens: drop the map from the auto-park screen so it stays small */
-  /* phones on their side: plenty of width, so it goes top-centre between the minimap and the gauges */
-
-  /* photo-mode bar: never wider than the screen; on narrow screens the buttons drop under the text */
-  #photoHint{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;}
-  #phTxt{flex:1 1 220px;min-width:0;}
-  body.touch #photoHint{padding:10px 12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);} body.touch #photoHint button{min-height:40px;padding:0 16px;}
+  @media (max-height:460px){ .tut-card{padding:12px 16px 10px;gap:6px;} .tut-row button{min-height:40px;} }
+  /* the guided first delivery: a banner under the job chip, over the game (which stays playable) */
+  #tutBar{position:fixed;z-index:20;left:50%;top:calc(env(safe-area-inset-top,0px) + 62px);transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100vw - 24px));
+    box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:12px 14px 10px;text-align:center;animation:tutIn .22s ease-out;}
+  #tutBar[hidden]{display:none;}
+  #tutMsg{margin:0;font-family:"Fredoka","Nunito Sans",sans-serif;font-size:18px;font-weight:600;line-height:1.25;color:var(--ink);}
+  #tutSub{margin:0;font-size:13px;line-height:1.4;color:var(--muted);}
+  #tutBar.warn #tutMsg{color:#c4413a;}
+  #tutBar .tut-row{justify-content:center;margin-top:2px;} #tutBar .tut-row button{min-height:38px;}
+  #tutSkip{background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;}
+  body.touch #tutBar{top:calc(env(safe-area-inset-top,0px) + 10px);max-width:min(400px,calc(100vw - 24px));padding:9px 12px 8px;}
+  body.touch #tutMsg{font-size:15px;} body.touch #tutSub{font-size:12px;}
 
   /* phones / narrow screens: the minimap fills its box edge to edge (the GPS row sets the box width) */
   body.touch #mapWrap{width:150px;box-sizing:border-box;} body.touch #mini{width:100%;height:auto;aspect-ratio:1;} body.touch #gpsInfo{max-width:none;}
@@ -258,19 +246,17 @@
   body.compactmap #gpsInfo{max-width:100px;font-size:10.5px;line-height:1.25;padding:0 2px 1px;}
 
   /* ===== bottom message stack (phones and small screens) =====
-     from the bottom up: job banner → AFK-cruise label → status hint ("Hungry…", "Flat tyre…", "Repairing… 40%") → pop-up messages.
+     from the bottom up: job banner → status hint ("Hungry…", "Flat tyre…", "Repairing… 40%") → pop-up messages.
      each one sits on top of whatever is showing below it; the heights below are the space each one takes when visible */
-  body{--jobH:0px;--cruH:0px;--hintH:0px;}
+  body{--jobH:0px;--hintH:0px;}
   body.hasjob{--jobH:38px;}
-  body:has(#cruiseChip:not([hidden])){--cruH:38px;}
   body:has(#fuelHint:not([hidden])){--hintH:50px;}
   #fuelHint,#apToast{box-sizing:border-box;}
   /* phones: between the menu button and the Drift/G/Tow/Horn column, starting just above the Gas pedal */
   body.touch #jobChip{bottom:calc(env(safe-area-inset-bottom,0px) + var(--stackB));}
-  body.touch #cruiseChip{bottom:calc(env(safe-area-inset-bottom,0px) + var(--stackB) + var(--jobH));}
   body.touch #fuelHint, body.touch #apToast{top:auto;left:112px;right:84px;margin:0;transform:none;white-space:normal;text-align:center;font-size:12px;}
-  body.touch #fuelHint{bottom:calc(env(safe-area-inset-bottom,0px) + var(--stackB) + var(--jobH) + var(--cruH));padding:7px 10px;font-size:11.5px;}
-  body.touch #apToast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--stackB) + var(--jobH) + var(--cruH) + var(--hintH));}
+  body.touch #fuelHint{bottom:calc(env(safe-area-inset-bottom,0px) + var(--stackB) + var(--jobH));padding:7px 10px;font-size:11.5px;}
+  body.touch #apToast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--stackB) + var(--jobH) + var(--hintH));}
   /* phones on their side: bottom-centre, between the steering buttons and the pedals */
   @media (orientation:landscape){
     body.touch #fuelHint, body.touch #apToast{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 440px);}
@@ -279,37 +265,19 @@
   }
   /* small desktop windows: above the menu button, left of the gauges */
   @media (max-width:560px){
-    body:not(.touch):not(.photo) #fuelHint, body:not(.touch):not(.photo) #apToast{top:auto;left:16px;right:124px;margin:0;transform:none;white-space:normal;text-align:center;}
-    body:not(.touch):not(.photo) #fuelHint{bottom:calc(env(safe-area-inset-bottom,0px) + 74px);}
-    body:not(.touch):not(.photo) #apToast{bottom:calc(env(safe-area-inset-bottom,0px) + 74px + var(--hintH));}
+    body:not(.touch) #fuelHint, body:not(.touch) #apToast{top:auto;left:16px;right:124px;margin:0;transform:none;white-space:normal;text-align:center;}
+    body:not(.touch) #fuelHint{bottom:calc(env(safe-area-inset-bottom,0px) + 74px);}
+    body:not(.touch) #apToast{bottom:calc(env(safe-area-inset-bottom,0px) + 74px + var(--hintH));}
   }
   @media (max-width:560px){ body:not(.touch) #gauges{flex-direction:column;gap:6px;} }   /* speedometer above the gauges, leaving the bottom row free for messages */
 
 #scrim{position:fixed;inset:0;z-index:30;background:rgba(30,33,52,.42);pointer-events:auto;}
   #scrim[hidden]{display:none;}
-  /* phones: the menu, settings, jobs and controls lists open centred over the dimmed game too, so they never run off the top of
+  /* phones: the menu, settings and controls lists open centred over the dimmed game too, so they never run off the top of
      the screen or slide under the gauges, whatever the screen size or control layout */
-  body.touch #mainMenu,body.touch #settingsMenu,body.touch #jobsMenu,body.touch #controls{position:fixed;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);margin:0;z-index:31;box-sizing:border-box;
+  body.touch #mainMenu,body.touch #settingsMenu,body.touch #controls{position:fixed;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);margin:0;z-index:31;box-sizing:border-box;
     width:min(calc(100vw - 32px),380px);max-width:none;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));   /* room above + below to tap and close */
     background:rgba(255,255,255,.95);border-radius:20px;box-shadow:0 18px 50px rgba(43,47,69,.28);}
-
-  /* phones / small screens: the AUTOPARK panel is a compact bar (gears + status) in the bottom message stack, after the status hint;
-     pop-up messages go above it */
-  body{--huH:0px;}
-  body:has(#headunit:not([hidden])){--huH:62px;}
-  body.compactmap #huCanvas{display:none;}
-  body.compactmap #headunit{width:auto;transform:none;margin:0;border-radius:16px;}
-  body.compactmap .hu-top{padding:7px 12px 2px;} body.compactmap .hu-status{padding:3px 12px 8px;}
-  body.touch #headunit{top:auto;left:112px;right:84px;bottom:calc(env(safe-area-inset-bottom,0px) + var(--stackB) + var(--jobH) + var(--cruH) + var(--hintH));}
-  body.touch #apToast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--stackB) + var(--jobH) + var(--cruH) + var(--hintH) + var(--huH));}
-  @media (orientation:landscape){
-    body.touch #headunit{left:50%;right:auto;transform:translateX(-50%);width:min(calc(100vw - 440px),300px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px + var(--hintH));}
-    body.touch #apToast{bottom:calc(env(safe-area-inset-bottom,0px) + 16px + var(--hintH) + var(--huH));}
-  }
-  @media (max-width:560px){
-    body:not(.touch):not(.photo) #headunit{top:auto;left:16px;right:124px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px + var(--hintH));}
-    body:not(.touch):not(.photo) #apToast{bottom:calc(env(safe-area-inset-bottom,0px) + 74px + var(--hintH) + var(--huH));}
-  }
 
   /* ---- phones: lights row (signals · hazards · headlights · reset view), joystick, tidier action buttons ---- */
   body.touch{--stackB:182px;}
@@ -346,10 +314,9 @@
     body.touch.joy #tActs{bottom:calc(env(safe-area-inset-bottom,0px) + 16px);}
     body.touch #tLights{gap:5px;} body.touch #tLights .tb{flex-basis:38px;max-width:38px;} body.touch #camReset{margin-left:4px;}
     body.touch, body.touch.joy{--stackB:16px;}
-    body.touch #jobChip, body.touch #cruiseChip{left:50%;transform:translateX(-50%);max-width:max(190px,calc(100vw - 580px));}
-    body.touch #fuelHint, body.touch #apToast{max-width:max(190px,calc(100vw - 580px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px + var(--jobH) + var(--cruH));}
-    body.touch #apToast{bottom:calc(env(safe-area-inset-bottom,0px) + 16px + var(--jobH) + var(--cruH) + var(--hintH) + var(--huH));}
-    body.touch #headunit{width:min(max(190px,calc(100vw - 580px)),300px);bottom:calc(env(safe-area-inset-bottom,0px) + 16px + var(--jobH) + var(--cruH) + var(--hintH));}
+    body.touch #jobChip{left:50%;transform:translateX(-50%);max-width:max(190px,calc(100vw - 580px));}
+    body.touch #fuelHint, body.touch #apToast{max-width:max(190px,calc(100vw - 580px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px + var(--jobH));}
+    body.touch #apToast{bottom:calc(env(safe-area-inset-bottom,0px) + 16px + var(--jobH) + var(--hintH));}
   }
   /* short landscape (small phones sideways, ≤ 380 px tall): the gauges + minimap fill the top, so the action buttons go
      2 × 2 beside the pedals and the menu + lights row drop low (beside the joystick in joystick mode) */
@@ -364,9 +331,8 @@
   }
   /* the smallest phones on their side: the bottom is all buttons, so messages use the free space at the top, between the clock and the gauges */
   @media (orientation:landscape) and (max-height:380px) and (max-width:780px){
-    body.touch #jobChip, body.touch #cruiseChip, body.touch #fuelHint, body.touch #apToast{left:50%;right:auto;margin:0;transform:translateX(-50%);bottom:auto;max-width:calc(100vw - 350px);}
+    body.touch #jobChip, body.touch #fuelHint, body.touch #apToast{left:50%;right:auto;margin:0;transform:translateX(-50%);bottom:auto;max-width:calc(100vw - 350px);}
     body.touch #jobChip{top:calc(env(safe-area-inset-top,0px) + 8px);}
-    body.touch #cruiseChip{top:calc(env(safe-area-inset-top,0px) + 52px);}
     body.touch #fuelHint{top:calc(env(safe-area-inset-top,0px) + 96px);}
     body.touch #apToast{top:calc(env(safe-area-inset-top,0px) + 140px);}
   }

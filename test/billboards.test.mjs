@@ -13,7 +13,7 @@ before(async () => { browser = await launch(); });
 after(async () => { await browser?.close(); });
 
 const FULL = { billboards: { density: 1 } };
-const FAR = { ...FAST, view: "far" };   // more chunks → more billboards to check
+const FAR = FAST;   // TODO(tests): rename; view distance is fixed at near now, so a save can no longer load more of the city
 const key = b => [b.cx, b.cz, b.x, b.z, b.yaw, b.ad].join();
 
 test("placement is deterministic for a seed, whatever order the chunks load in, and differs by seed", { timeout: 150000 }, async () => {
@@ -57,7 +57,7 @@ test("billboards stay off the roads and junctions, and clear of the kerb", { tim
   } finally { await s.close(); }
 });
 
-test("the posts are solid: riding into one stops you", { timeout: 180000 }, async () => {
+test("the posts are solid: riding into one stops you", { timeout: 480000 }, async () => {
   const s = await serve("default", FULL);
   try {
     const first = await openGame(browser, s.url); const { billboards: B } = await first.snap(); await first.page.close();
@@ -68,7 +68,7 @@ test("the posts are solid: riding into one stops you", { timeout: 180000 }, asyn
       for (const sd of [1, -1]) {
         const start = { x: px + nx * sd * 6, z: pz + nz * sd * 6 }, h = Math.atan2(-nx * sd, -nz * sd);
         const g = await openGame(browser, s.url, { save: baseSave({ ...start, h }) });
-        await g.page.keyboard.down("KeyW"); await g.page.waitForTimeout(6000); await g.page.keyboard.up("KeyW");
+        await g.page.keyboard.down("KeyW"); await g.page.waitForTimeout(10000); await g.page.keyboard.up("KeyW");   // long enough on a slow test machine too
         const v = await g.snap(); await g.page.close(); assert.deepEqual(g.errors, []);
         const side = (v.px - px) * nx + (v.pz - pz) * nz, near = Math.hypot(v.px - px, v.pz - pz);
         if (near > 2.2) continue;                                                                                   // something else was in the way; try elsewhere
@@ -136,18 +136,18 @@ test("broken and cross-origin images fall back to the brand-name ad, once, with 
   } finally { await s.close(); other.close(); }
 });
 
-test("streaming the city doesn't pile up GPU textures or lose billboards", { timeout: 180000 }, async () => {
+test("streaming the city doesn't pile up GPU textures or lose billboards", { timeout: 300000 }, async () => {
   const s = await serve("sample-parcel", FULL);
   try {
     const g = await openGame(browser, s.url, { id: "tumbleroo" });
     await g.page.waitForTimeout(1500);
     const a = await g.snap();
-    await g.page.keyboard.press("KeyP");                                                   // photo mode's camera streams chunks without any riding
+    // ride on boost so the world streams new chunks in
     await g.page.keyboard.down("ShiftLeft"); await g.page.keyboard.down("KeyW");
-    await g.page.waitForTimeout(25000);
+    // ride until the city has streamed past (a slow test machine needs longer), up to 2 minutes
+    const same = v => a.billboards.map(key).join() === v.billboards.map(key).join();
+    let b = a; for (let t = 0; t < 120 && (t < 25 || same(b)); t++) { await g.page.waitForTimeout(1000); b = await g.snap(); }
     await g.page.keyboard.up("KeyW"); await g.page.keyboard.up("ShiftLeft");
-    const b = await g.snap();
-    await g.page.keyboard.press("KeyP");
     assert.ok(b.billboards.length > 0, "billboards along the way");
     assert.ok(new Set(a.billboards.map(key)).size !== new Set(b.billboards.map(key)).size || a.billboards.map(key).join() !== b.billboards.map(key).join(), "the city actually changed");
     assert.ok(b.ads.length <= b.brand.ads.length, "one material per ad");

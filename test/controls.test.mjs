@@ -1,32 +1,37 @@
-// Every hotkey from the README, and gas / hunger / health draining and refilling, on the real game.
+// Every hotkey from the README on the real game, and the removed systems (fuel, hunger, damage, shops, tows) staying gone.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { launch, serve, openGame, baseSave, SEED } from "./helpers.mjs";
+import { launch, serve, openGame, baseSave } from "./helpers.mjs";
 
 let browser, srv;
 before(async () => { browser = await launch(); srv = await serve(); });
 after(async () => { await browser?.close(); await srv?.close(); });
 
-test("toggle keys: Q E X C [ ] J K R M P, and Z / Shift / Space don't break anything", { timeout: 180000 }, async () => {
+test("toggle keys: [ ] J M, K R P do nothing, automatic lights (Q E X C do nothing), and Z / Shift / Space don't break anything", { timeout: 180000 }, async () => {
   const { page, errors, snap, until, hold } = await openGame(browser, srv.url);
   const press = async k => { await page.keyboard.press(k); await page.waitForTimeout(120); return snap(); };
   let v;
-  v = await press("KeyQ"); assert.equal(v.sig.left, true, "Q: left signal"); v = await press("KeyQ"); assert.equal(v.sig.left, false);
-  v = await press("KeyE"); assert.equal(v.sig.right, true, "E: right signal"); v = await press("KeyQ"); assert.ok(v.sig.left && !v.sig.right, "only one at a time"); await press("KeyQ");
-  v = await press("KeyX"); assert.equal(v.sig.hazard, true, "X: hazards"); v = await press("KeyX"); assert.equal(v.sig.hazard, false);
-  const h0 = (await snap()).head; v = await press("KeyC"); assert.notEqual(v.head, h0, "C: headlights"); await press("KeyC");
+  // the light keys are gone: Q E X C do nothing; the signal follows the steering instead (see the riding part below)
+  for (const k of ["KeyQ", "KeyE", "KeyX", "KeyC"]) await press(k);
+  v = await snap(); assert.ok(!v.sig.left && !v.sig.right && !v.sig.hazard, "Q E X C don't switch lights: " + JSON.stringify(v.sig));
   await page.keyboard.down("KeyZ"); await page.waitForTimeout(250); await page.keyboard.up("KeyZ");                       // Z: horn (sound only)
-  const y0 = (await snap()).camYaw; await hold(["BracketLeft"], 600); const y1 = (await snap()).camYaw; assert.ok(y1 > y0, "[ rotates the camera");
+  const y0 = (await snap()).camYaw; await hold(["BracketLeft"], 1200); const y1 = (await snap()).camYaw;
+  assert.ok(Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0)) > 0.02, "[ rotates the camera");   // compared as an angle, so a wrap past ±180° still counts
   await hold(["BracketRight"], 900); assert.ok((await snap()).camYaw < y1, "] rotates it back");
   v = await press("KeyM"); const s1 = v.sound; v = await press("KeyM"); assert.notEqual(v.sound, s1, "M: sound");
-  v = await press("KeyR"); assert.equal(v.radio, true, "R: radio on"); v = await press("KeyR"); assert.equal(v.radio, false, "R: radio off");
-  v = await press("KeyP"); assert.equal(v.photo, true, "P: photo mode"); assert.ok(await page.evaluate(() => document.body.classList.contains("photo"))); v = await press("KeyP"); assert.equal(v.photo, false);
-  v = await press("KeyJ"); assert.ok(v.panels.includes("jobs"), "J: jobs panel"); v = await press("KeyJ"); assert.ok(!v.panels.includes("jobs"));
-  v = await press("KeyK"); assert.equal(v.cruise, true, "K: AFK cruise on"); v = await press("KeyK"); assert.equal(v.cruise, false, "K: off");
+  { const b = await snap(); v = await press("KeyR"); assert.equal(v.sound, b.sound, "R does nothing"); assert.deepEqual(v.panels, b.panels, "R opens nothing"); }
+  { const b = await snap(), cls = await page.evaluate(() => document.body.className); v = await press("KeyP"); assert.deepEqual(v.panels, b.panels, "P opens nothing");
+    assert.equal(await page.evaluate(() => document.body.className), cls, "P changes no body class");
+    assert.ok(await page.evaluate(() => getComputedStyle(document.getElementById("hud")).display !== "none"), "P leaves the HUD visible"); }
+  { const b = await snap(); v = await press("KeyJ"); assert.deepEqual(v.panels, b.panels, "J opens nothing (jobs are automatic)"); }
+  { const b = await snap(); v = await press("KeyK"); assert.ok(!("cruise" in v), "K: no cruise"); assert.deepEqual(v.panels, b.panels, "K opens nothing"); assert.ok(v.speed < 0.5, "K doesn't drive the bike"); }
   // W + S, arrows, Shift, Space
   await page.keyboard.down("ArrowUp"); await until(() => window.__snap().speed > 3); await page.keyboard.up("ArrowUp");
   await page.keyboard.down("ArrowDown"); await until(() => window.__snap().speed < 0.5); await page.keyboard.up("ArrowDown");
   const h1 = (await snap()).heading; await page.keyboard.down("ArrowUp"); await page.keyboard.down("ArrowRight"); await until(h => Math.abs(window.__snap().heading - h) > 0.15, h1); await page.keyboard.up("ArrowUp"); await page.keyboard.up("ArrowRight");
+  // the signal switches itself: on while steering right at speed, off again a moment after
+  await page.keyboard.down("ArrowUp"); await page.keyboard.down("ArrowRight"); await until(() => window.__snap().sig.right, null, 10000); await page.keyboard.up("ArrowRight"); await page.keyboard.up("ArrowUp");
+  await until(() => !window.__snap().sig.right, null, 5000);
   await hold(["KeyS"], 800);
   await hold(["KeyW", "Space"], 800);
   // keys of removed features do nothing: there's no key to a car menu, and G anywhere else is harmless
@@ -36,11 +41,11 @@ test("toggle keys: Q E X C [ ] J K R M P, and Z / Shift / Space don't break anyt
   assert.deepEqual(errors, []);
 });
 
-test("Shift boosts past the normal top speed", { timeout: 180000 }, async () => {
-  // the first long clear run, on a straight road; traffic can get in the way, so a few tries
+test("Shift boosts past the normal top speed", { timeout: 240000 }, async () => {
+  // the first long clear run, on a straight road; traffic (fixed at normal) can get in the way, so a few tries
   let best = 0;
-  for (let t = 0; t < 4 && best <= 28; t++) {
-    const { page, errors, snap } = await openGame(browser, srv.url, { save: baseSave({ settings: { ...baseSave().settings, traffic: "light", peds: "off" }, x: -1.5, z: 8 + t * 40 }) });
+  for (let t = 0; t < 6 && best <= 28; t++) {
+    const { page, errors, snap } = await openGame(browser, srv.url, { save: baseSave({ x: -1.5, z: 8 + t * 40 }) });
     await page.keyboard.down("KeyW"); await page.keyboard.down("ShiftLeft");
     for (let i = 0; i < 80 && best <= 28; i++) { await page.waitForTimeout(250); best = Math.max(best, (await snap()).speed); }
     await page.keyboard.up("ShiftLeft"); await page.keyboard.up("KeyW");
@@ -49,103 +54,64 @@ test("Shift boosts past the normal top speed", { timeout: 180000 }, async () => 
   assert.ok(best > 27, "over the 27 m/s limit without boost: " + best);
 });
 
-test("fuel, hunger and health drain", { timeout: 120000 }, async () => {
-  const { page, errors, snap, until } = await openGame(browser, srv.url);
+test("no fuel, hunger or damage: the gauges are gone and a crash only slows you", { timeout: 120000 }, async () => {
+  const { page, errors, snap, until } = await openGame(browser, srv.url, { save: baseSave({ fuel: 0.2, hunger: 0.1, health: 0.3 }) });
+  assert.ok(await page.isHidden("#gcol"), "no fuel / food / health gauges");
+  assert.ok(await page.isHidden("#gpsBtns"), "no gas / shop / food / home buttons");
   const a = await snap();
+  assert.ok(a.fuel === 1 && a.hunger === 1 && a.health === 1, "always full, whatever the save says");
   await page.keyboard.down("KeyW"); await until(z => Math.abs(window.__snap().pz - z) > 25, a.pz); await page.keyboard.up("KeyW");
   const b = await snap();
-  assert.ok(b.fuel < a.fuel, "fuel drains: " + a.fuel + " → " + b.fuel);
-  assert.ok(b.hunger < a.hunger, "hunger drains: " + a.hunger + " → " + b.hunger);
+  assert.ok(b.fuel === 1 && b.hunger === 1, "nothing drains: " + b.fuel + ", " + b.hunger);
   await page.close(); assert.deepEqual(errors, []);
-  // hitting something costs health: straight at a billboard post (always one in the spawn block)
+  // straight at a billboard post (always one in the spawn block): the bike stops, but nothing breaks
   const f = await openGame(browser, srv.url); const P = (await f.snap()).billboards.find(q => q.cx === 0 && q.cz === 0); await f.page.close();
   assert.ok(P, "spawn block billboard");
   const [px, pz] = P.posts[0], yawSide = P.yaw ? 1 : 0, nx = yawSide, nz = 1 - yawSide, start = { x: px + nx * 22, z: pz + nz * 22 }, h = Math.atan2(-nx, -nz);
   const c = await openGame(browser, srv.url, { save: baseSave({ ...start, h }) });
-  await c.page.keyboard.down("KeyW");
-  await c.until(() => window.__snap().health < 0.999, null, 40000).catch(() => {});
-  await c.page.keyboard.up("KeyW");
-  const v = await c.snap(); assert.ok(v.health < 0.999, "health drops on impact: " + v.health + " at " + v.px + "," + v.pz);
+  await c.page.keyboard.down("KeyW"); await c.page.waitForTimeout(6000); await c.page.keyboard.up("KeyW");
+  const v = await c.snap();
+  assert.equal(v.health, 1, "no damage");
+  assert.ok(Math.hypot(v.px - px, v.pz - pz) > 0.3, "didn't drive through the post");
   await c.page.close(); assert.deepEqual(c.errors, []);
 });
 
-// the city near spawn, for finding the places to stop at
-async function places() { const g = await openGame(browser, srv.url, { save: baseSave({ settings: { ...baseSave().settings, view: "far" } }) }); const v = await g.snap(); await g.page.close(); assert.deepEqual(g.errors, []); return v.places; }
-// stop on a spot and hold G: returns before/after
-async function serviceAt(spot, low) {
-  const g = await openGame(browser, srv.url, { save: baseSave({ x: spot.x, z: spot.z, h: spot.h || 0, ...low }) });
-  const a = await g.snap(); await g.page.keyboard.down("KeyG"); await g.page.waitForTimeout(5000); await g.page.keyboard.up("KeyG"); const b = await g.snap();
-  await g.page.close(); assert.deepEqual(g.errors, []); return { a, b };
-}
-
-test("G refuels at a pump, feeds at a restaurant or store, repairs at a mechanic, each for money", { timeout: 240000 }, async () => {
-  const P = await places();
-  assert.ok(P.pumps.length && P.food.length && P.shops.length, "places nearby with seed " + SEED + ": " + JSON.stringify([P.pumps.length, P.food.length, P.shops.length]));
-  // a pump has its own collision box: stop right beside it
-  const pump = P.pumps[0], r1 = await serviceAt({ x: pump.x + 1.8, z: pump.z }, { fuel: 0.3 });
-  assert.ok(r1.b.fuel > r1.a.fuel + 0.05, "refuelled: " + r1.a.fuel + " → " + r1.b.fuel); assert.ok(r1.b.money < r1.a.money, "and paid");
-  const r2 = await serviceAt(P.food[0], { hunger: 0.3 });
-  assert.ok(r2.b.hunger > r2.a.hunger + 0.05, "ate: " + r2.a.hunger + " → " + r2.b.hunger); assert.ok(r2.b.money < r2.a.money, "and paid");
-  const r3 = await serviceAt(P.shops[0], { health: 0.4 });
-  assert.ok(r3.b.health > r3.a.health + 0.05, "repaired: " + r3.a.health + " → " + r3.b.health); assert.ok(r3.b.money < r3.a.money, "and paid");
+test("G and T do nothing: no refuelling, shops, repairs or tows", { timeout: 120000 }, async () => {
+  const { page, errors, snap } = await openGame(browser, srv.url);
+  const a = await snap();
+  await page.keyboard.down("KeyG"); await page.waitForTimeout(1500); await page.keyboard.up("KeyG");
+  await page.keyboard.press("KeyT"); await page.waitForTimeout(500);
+  const b = await snap();
+  assert.equal(b.points, a.points); assert.equal(b.towing, false); assert.equal(b.car, "moto");
+  await page.close(); assert.deepEqual(errors, []);
 });
 
-test("T tows when out of fuel or broken down", { timeout: 120000 }, async () => {
-  for (const low of [{ fuel: 0 }, { health: 0 }]) {
-    const { page, errors, snap, until } = await openGame(browser, srv.url, { save: baseSave(low) });
-    const a = await snap();
-    await page.keyboard.press("KeyT"); await page.keyboard.down("KeyT"); await page.waitForTimeout(200); await page.keyboard.up("KeyT");
-    await until(() => window.__snap().fuel > 0 && window.__snap().health > 0, null, 30000);
-    await page.waitForTimeout(1200);
-    const b = await snap();
-    assert.ok(b.money < a.money, "the tow costs money");
-    assert.ok(Math.hypot(b.px - a.px, b.pz - a.pz) > 1, "towed somewhere");
-    assert.equal(b.towing, false);
-    await page.close(); assert.deepEqual(errors, []);
+test("clicking on the road or a bay does not start parking (auto-park is gone)", { timeout: 120000 }, async () => {
+  const { page, errors, snap } = await openGame(browser, srv.url);
+  assert.equal(await page.$("#parkMenu"), null, "no park menu");
+  const { w, h } = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+  for (const [fx, fy] of [[0.5, 0.6], [0.35, 0.7], [0.65, 0.7], [0.5, 0.8], [0.3, 0.55], [0.7, 0.55]]) {
+    await page.mouse.move(w * fx, h * fy); await page.waitForTimeout(100); await page.mouse.click(w * fx, h * fy); await page.waitForTimeout(200);
   }
+  await page.waitForTimeout(500);
+  const v = await snap();
+  assert.equal(await page.$("#headunit"), null, "no parking screen");
+  assert.ok(v.speed < 0.5, "the bike didn't drive off: " + v.speed);
+  assert.equal(await page.evaluate(() => document.body.innerText.toLowerCase().includes("auto-park")), false, "no auto-park text on screen");
+  await page.close(); assert.deepEqual(errors, []);
 });
 
-test("clicking a free bay auto-parks the bike", { timeout: 240000 }, async () => {
-  const P = await places(); assert.ok(P.slots.length, "a free bay nearby");
-  let parked = false;
-  for (const sl of P.slots.slice(0, 4)) {
-    const k = sl.kind === "parallel" ? 7 : 6, start = { x: sl.x - Math.sin(sl.h) * k, z: sl.z - Math.cos(sl.h) * k };   // a few metres in front of the bay
-    const g = await openGame(browser, srv.url, { save: baseSave({ ...start, h: sl.h }) });
-    await g.page.waitForTimeout(1500);
-    const v = await g.snap(), bay = v.places.slots.find(s => Math.hypot(s.x - sl.x, s.z - sl.z) < 0.5);
-    if (bay) {
-      await g.page.mouse.move(bay.scr[0], bay.scr[1]); await g.page.waitForTimeout(300); await g.page.mouse.click(bay.scr[0], bay.scr[1]); await g.page.waitForTimeout(500);
-      if (await g.page.isVisible("#parkMenu .pm-opt")) {
-        await g.page.click("#parkMenu .pm-opt");
-        await g.until(() => window.__snap().park, null, 10000);
-        await g.until(() => !window.__snap().park, null, 120000);
-        const e = await g.snap();
-        parked = Math.hypot(e.px - sl.x, e.pz - sl.z) < 3;
-      }
-    }
-    await g.page.close(); assert.deepEqual(g.errors, []);
-    if (parked) break;
-  }
-  assert.ok(parked, "parked in the bay");
-});
-
-test('cheats are off by default and on with "cheats": true', { timeout: 120000 }, async () => {
-  const off = await openGame(browser, srv.url);
-  const m0 = (await off.snap()).money;
-  await off.page.keyboard.type("paldo", { delay: 80 }); await off.page.waitForTimeout(300);
-  assert.equal((await off.snap()).money, m0, "no cheat in a normal build");
-  await off.page.close(); assert.deepEqual(off.errors, []);
-  const s = await serve("default", { gameplay: { cheats: true } });
-  try {
-    const on = await openGame(browser, s.url, { save: baseSave({ fuel: 0.2, hunger: 0.1, health: 0.3 }) });
-    const a = await on.snap();
-    await on.page.keyboard.type("paldo", { delay: 80 }); await on.page.waitForTimeout(300);
-    assert.equal((await on.snap()).money, a.money + 1000);
-    await on.page.keyboard.type("omsim", { delay: 80 }); await on.page.waitForTimeout(300);
-    const b = await on.snap(); assert.ok(b.fuel > 0.99 && b.hunger > 0.99 && b.health > 0.99, "all full");
-    assert.equal(await on.page.evaluate(() => document.body.classList.contains("photo")), false, "P in the code doesn't leave photo mode on");
-    await on.page.close(); assert.deepEqual(on.errors, []);
-  } finally { await s.close(); }
+test("typed words do nothing: no points, no jump", { timeout: 120000 }, async () => {
+  const { page, errors, snap, until } = await openGame(browser, srv.url);
+  await until(() => !!window.__snap().job, null, 60000);
+  const a = await snap();
+  // letters typed fast, one after another, as words: none of them may give points or move the bike
+  for (const k of ["KeyP", "KeyA", "KeyL", "KeyD", "KeyO", "KeyO", "KeyM", "KeyS", "KeyI", "KeyM"]) { await page.keyboard.press(k); await page.waitForTimeout(80); }
+  await page.waitForTimeout(300);
+  const b = await snap();
+  assert.equal(b.points, a.points, "typing gave points");
+  assert.ok(Math.hypot(b.px - a.px, b.pz - a.pz) < 1, "typing moved the bike");
+  await page.close(); assert.deepEqual(errors, []);
 });
 
 test("two brands keep separate saves on one origin", { timeout: 60000 }, async () => {
@@ -155,4 +121,19 @@ test("two brands keep separate saves on one origin", { timeout: 60000 }, async (
   assert.notEqual(v.money, 99999);
   assert.equal(await g.page.evaluate(() => localStorage.getItem("wl_someoneelse_save_v1") !== null), true);
   await g.page.close(); assert.deepEqual(g.errors, []);
+});
+
+test("one fixed map with a wall round it: every game is the same city, and you can't ride out", { timeout: 120000 }, async () => {
+  // a save from an old random world: its position can't be used, so the ride starts at the usual spot in the fixed city
+  const g = await openGame(browser, srv.url, { save: baseSave({ seed: 999, x: 200, z: 200 }) });
+  const v = await g.snap();
+  assert.equal(v.map.seed, 12345); assert.equal(v.map.half, 640);
+  assert.ok(Math.hypot(v.px - 200, v.pz - 200) > 50, "an old world's position isn't used");
+  await g.page.close(); assert.deepEqual(g.errors, []);
+  // ride north at the edge road, straight at the wall
+  const e = v.map.edge, w = await openGame(browser, srv.url, { save: baseSave({ x: -1.5, z: e - 20, h: 0 }) });
+  await w.page.keyboard.down("KeyW"); await w.page.waitForTimeout(6000); await w.page.keyboard.up("KeyW");
+  const a = await w.snap();
+  assert.ok(a.pz < e && a.pz > e - 20, "stopped by the wall: " + a.pz + " (edge " + e + ")");
+  await w.page.close(); assert.deepEqual(w.errors, []);
 });

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin, type UserConfig } from "vite";
 import { gameParts } from "./tools/game-parts.ts";
-import { brandConfig, BRAND_FILE, cheatsOn, imageErrors, readBrandFile, requiredErrors, validateBrand } from "./tools/brand-config.ts";
+import { brandConfig, BRAND_FILE, imageErrors, readBrandFile, requiredErrors, validateBrand } from "./tools/brand-config.ts";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SKINS_DIR = path.join(ROOT, "brands");
@@ -19,11 +19,6 @@ function skinFiles(dir: string | null): Record<string, string> {
     if (SKIN_NAME.test(name) && fs.existsSync(file)) files[name] = file;
   }
   return files;
-}
-
-// the first skin with cheats on, so its codes are joined into the game. Each skin's own BRAND.cheats still decides at runtime
-function cheatsFile(dir: string | null): string | undefined {
-  return Object.values(skinFiles(dir)).find(file => cheatsOn(readBrandFile(file).settings));
 }
 
 // `virtual:skins` = { [name]: settings } for each skin. Checked like brand.json: a build stops on a mistake, dev only warns
@@ -74,7 +69,7 @@ export function createConfig(brandFile: string = BRAND_FILE): UserConfig {
     root: ROOT,
     base: "/",                                                     // where the game is hosted. For example.com/game/, change it to "/game/"
     plugins: [
-      gameParts({ brandFile: cheatsFile(skinsDir) ?? brandFile }), // gameParts joins src/game/NN-*.js into one closure (with the cheats part if a skin turns them on)
+      gameParts(),                                                 // gameParts joins src/game/NN-*.js into one closure
       brandConfig({ file: brandFile }),                            // brandConfig checks brand.json and builds it in (see each file)
       skins(skinsDir),                                             // skins checks brands/*/brand.json and builds them in, for ?skin=
     ],

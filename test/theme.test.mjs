@@ -1,19 +1,18 @@
 // The three brands really look different in the running game: rider, bike, houses, UI, identity.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { launch, serve, openGame, baseSave, FAST, BRAND_ID } from "./helpers.mjs";
+import { launch, serve, openGame, baseSave, BRAND_ID } from "./helpers.mjs";
 
 let browser;
 before(async () => { browser = await launch(); });
 after(async () => { await browser?.close(); });
-const FAR = { ...FAST, view: "far" };
 
 test("rider, bike, UI and identity differ by brand and survive a save with other colours", { timeout: 120000 }, async () => {
   const seen = {};
   for (const mode of ["default", "sample-parcel", "sample-ride"]) {
     const s = await serve(mode);
     try {
-      const g = await openGame(browser, s.url, { id: BRAND_ID[mode], save: baseSave({ color: "#ff00ff", car: "garbage", settings: FAR }) });
+      const g = await openGame(browser, s.url, { id: BRAND_ID[mode], save: baseSave({ color: "#ff00ff", car: "garbage" }) });
       const v = await g.snap();
       const ui = await g.page.evaluate(() => { const c = getComputedStyle(document.documentElement), m = getComputedStyle(document.getElementById("menuBtn")); return { accent: c.getPropertyValue("--accent").trim(), onAccent: c.getPropertyValue("--on-accent").trim(), menuBg: m.backgroundColor, menuFg: m.color, title: document.title, icon: document.querySelector('link[rel="icon"]').href, fill: document.getElementById("fuelFill").style.background }; });
       assert.equal(ui.title, v.brand.name);
@@ -30,7 +29,7 @@ test("rider, bike, UI and identity differ by brand and survive a save with other
 });
 
 test("a visible share of the houses is themed, and the share setting works", { timeout: 150000 }, async () => {
-  const count = async env => { const s = await serve("sample-ride", env); try { const g = await openGame(browser, s.url, { id: BRAND_ID["sample-ride"], save: baseSave({ settings: FAR }) }); const { houses } = await g.snap(); await g.page.close(); assert.deepEqual(g.errors, []); return { themed: houses.themed.length, other: houses.other }; } finally { await s.close(); } };
+  const count = async env => { const s = await serve("sample-ride", env); try { const g = await openGame(browser, s.url, { id: BRAND_ID["sample-ride"], save: baseSave() }); const { houses } = await g.snap(); await g.page.close(); assert.deepEqual(g.errors, []); return { themed: houses.themed.length, other: houses.other }; } finally { await s.close(); } };
   const def = await count({}), all = await count({ theme: { houseShare: 1 } }), none = await count({ theme: { houseShare: 0 } });
   assert.ok(def.themed > 0 && def.other > 0, "a mix: " + JSON.stringify(def));
   assert.equal(all.other, 0); assert.ok(all.themed > 0);
@@ -46,7 +45,7 @@ test("all menus are free of removed features", { timeout: 60000 }, async () => {
     for (const gone of ["#carMenu", "#carBtn", "#dealerMenu", "#colorMenu", "#colorBtn", '[data-gps="paint"]', '[data-gps="dealer"]', "#privacyNote"]) assert.equal(await page.$(gone), null, gone);
     await page.click("#menuBtn"); await page.waitForTimeout(200);
     const menu = await page.textContent("#mainMenu");
-    assert.ok(/Jobs/.test(menu) && /AFK/.test(menu) && !/Choose car|paint|dealer/i.test(menu), menu);
+    assert.ok(!/Delivery|Tutorial/.test(menu) && !/AFK|cruise|Choose car|paint|dealer|gas|repair|fines|police/i.test(menu), menu);
     assert.ok(!/Made by/.test(menu), "no credit row without a credit");
     await page.close(); assert.deepEqual(errors, []);
   } finally { await s.close(); }
@@ -65,7 +64,7 @@ test("bad settings and markup in brand text can't break the page", { timeout: 60
     await page.waitForTimeout(600);
     await page.click("#tutSkip"); await page.click("#menuBtn"); await page.waitForTimeout(200);
     assert.equal(await page.evaluate(() => window.__xss), undefined, "brand text is never treated as markup");
-    assert.equal(await page.$("#mainMenu img, #mainMenu b b, #tutBody img"), null);
+    assert.equal(await page.$("#mainMenu img, #mainMenu b b, #tutBar img"), null);
     assert.equal(await page.$("#mainMenu a.mm-dev"), null, "no javascript: link");
     await page.close(); assert.deepEqual(errors, []);
   } finally { await s.close(); }

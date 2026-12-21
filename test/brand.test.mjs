@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SETTINGS } from "../src/brand-config.ts";
-import { validateBrand, readBrandFile, requiredErrors, imageErrors, legacyEnvErrors, cheatsOn, stripComments } from "../tools/brand-config.ts";
+import { validateBrand, readBrandFile, requiredErrors, imageErrors, legacyEnvErrors, stripComments } from "../tools/brand-config.ts";
 import { buildBrand } from "./helpers.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -33,7 +33,6 @@ test("no settings at all gives a full, neutral default brand and no warnings", (
     assert.deepEqual([...b.jobTypes].sort(), ["parcel", "taxi"]);
     assert.equal(b.id, "rider");
     assert.equal(SAVE_KEY, "wl_rider_save_v1");
-    assert.equal(b.cheats, false);
     assert.ok(b.name && b.tagline);
     assert.equal(b.credit, null);
     assert.ok(b.billboardDensity > 0 && b.ads.length >= 1);
@@ -144,12 +143,6 @@ test("logo and credit: only safe links get through", () => {
   assert.equal(bad.warnings.length, 1);
 });
 
-test("cheats only with true", () => {
-  for (const v of [undefined, null, false]) { const { b, warnings } = brand(play({ cheats: v })); assert.equal(b.cheats, false, String(v)); assert.deepEqual(warnings, []); }
-  for (const v of ["true", "", 1, "yes"]) { const { b, warnings } = brand(play({ cheats: v })); assert.equal(b.cheats, false, String(v)); assert.equal(warnings.length, 1, String(v)); }
-  assert.equal(brand(play({ cheats: true })).b.cheats, true);
-});
-
 test("text on the accent stays readable, whatever the accent", () => {
   for (const accent of ["#ffff00", "#f59f00", "#ffffff", "#000000", "#0b7285", "#d6336c", "#7fff00"]) {
     const { colors: c } = brand(theme({ accent })).b;
@@ -164,7 +157,7 @@ test("the test brands load cleanly and are deliberately different", () => {
   for (const x of [p, r, d]) assert.deepEqual(x.warnings, [], "no warnings");
   assert.deepEqual([...p.b.jobTypes], ["parcel"]);
   assert.deepEqual([...r.b.jobTypes], ["taxi"]);
-  assert.equal(d.b.service, "both");
+  assert.equal(d.b.service, "delivery");
   for (const k of ["shirt", "helmet", "bike", "houseWall", "houseRoof", "accent"]) {
     assert.notEqual(p.b.colors[k], r.b.colors[k], k);
     assert.notEqual(p.b.colors[k], d.b.colors[k], k);
@@ -224,10 +217,10 @@ test("reading brand.json: a BOM is fine; broken JSON, UTF-16 and a missing file 
 });
 
 test("the build's checks accept good values and name the bad one", () => {
-  assert.deepEqual(validateBrand({ theme: { primary: "#abc", accent: "", houseShare: 0.5 }, billboards: { ads: [{ title: "a" }, { image: "/brand/a.png" }], density: 0 }, gameplay: { cheats: false, service: "Delivery" } }), []);
+  assert.deepEqual(validateBrand({ theme: { primary: "#abc", accent: "", houseShare: 0.5 }, billboards: { ads: [{ title: "a" }, { image: "/brand/a.png" }], density: 0 }, gameplay: { service: "Delivery" } }), []);
   for (const [settings, what] of [
     [{ theme: { houseShare: 2 } }, "theme.houseShare"], [{ theme: { houseShare: "0.5" } }, "theme.houseShare"], [{ brand: { id: "Has Space" } }, "brand.id"],
-    [{ gameplay: { cheats: "maybe" } }, "gameplay.cheats"], [{ billboards: { ads: {} } }, "billboards.ads"], [{ billboards: { ads: [{}] } }, "billboards.ads"],
+    [{ gameplay: { service: "cargo" } }, "gameplay.service"], [{ billboards: { ads: {} } }, "billboards.ads"], [{ billboards: { ads: [{}] } }, "billboards.ads"],
     [{ billboards: { ads: [{ titel: "a" }] } }, "titel"], [{ theme: 5 }, "theme should be an object"], [{ theme: { primary: 123 } }, "theme.primary"], [{ brand: { name: 5 } }, "brand.name"],
   ]) {
     const errors = validateBrand(settings);
@@ -269,11 +262,6 @@ test("old VITE_ settings are named, other variables are left alone", () => {
   assert.ok(errors.every(e => e.includes("brand.json")));
 });
 
-test("cheats only with true, without quotes", () => {
-  assert.equal(cheatsOn({ gameplay: { cheats: true } }), true);
-  for (const s of [{ gameplay: { cheats: "true" } }, { gameplay: { cheats: 1 } }, { gameplay: {} }, {}, undefined, null, []]) assert.equal(cheatsOn(s), false, JSON.stringify(s));
-});
-
 test("a build carries no settings file and no test brand", { timeout: 120000 }, async () => {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "wl-brand-"));
   try {
@@ -282,7 +270,6 @@ test("a build carries no settings file and no test brand", { timeout: 120000 }, 
     assert.ok(!fs.existsSync(path.join(outDir, "brand", ".gitkeep")), "the placeholder file ships");
     const shipped = [path.join(outDir, "index.html"), ...fs.readdirSync(path.join(outDir, "assets")).map(f => path.join(outDir, "assets", f))].map(f => fs.readFileSync(f, "utf8")).join("");
     assert.ok(!/claude/i.test(shipped), "the old host's name ships");
-    for (const code of ["paldo", "omsim", "Cheat activated"]) assert.ok(!shipped.includes(code), code + " ships with cheats off");
     assert.ok(!fs.existsSync(path.join(outDir, "brand.json")));
     const js = fs.readdirSync(path.join(outDir, "assets")).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(outDir, "assets", f), "utf8")).join("");
     assert.ok(!js.includes("import.meta.env"), "import.meta.env left in the bundle");

@@ -37,6 +37,37 @@
     else { ball(g,0.172,0,hy,hz,c.helmet,1,1.03,1.12);
       const vs=new THREE.Mesh(new THREE.SphereGeometry(0.178,16,8,Math.PI/2-0.95,1.9,1.22,0.62),VISOR); vs.position.set(0,hy,hz); vs.scale.set(1,1.03,1.12); g.add(vs); }   // full-face helmet + wrap-around visor
   }
+  // an original cartoon bee courier (theme.rider "bee"): round yellow head under the brand's helmet with tinted goggles, a plump
+  // yellow-and-brown striped body under a courier vest in the brand's shirt colour, clear wings, dark bee arms and legs, brand gloves.
+  // Same pose and hand/foot points as riderFig on the bike, so it sits on the seat and holds the bars. Returns its wings, to flutter.
+  const BEE_Y=0xf4c534, BEE_B=0x3b2a1e, BEE_WING=new THREE.MeshLambertMaterial({color:0xe8f4ff,transparent:true,opacity:0.55,depthWrite:false,side:THREE.DoubleSide});
+  function riderBee(g,c){ const vest=c.top.isMaterial?c.top:MC(c.top), yel=MC(BEE_Y), brn=MC(BEE_B), gl=MC(c.gloves||0xffffff), bt=MC(0x2a2522), lens=MC(0x1d2a3a), band=MC(0xdfe3e8);
+    const hipZ=-0.3, hipY=1.0, sZ=-0.08, sY=1.4, gripZ=0.5, gripY=1.12, gripX=0.33;
+    for(const sd of [1,-1]){   // thin dark bee legs and arms, chunky boots and gloves
+      const hip=[sd*0.16,hipY,hipZ], knee=[sd*0.24,0.88,0.12], foot=[sd*0.21,0.46,-0.03];
+      limb(g,hip,knee,0.05,0.045,brn,true); limb(g,knee,foot,0.045,0.04,brn,false);
+      const boot=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.1,0.22),bt); boot.position.set(foot[0],foot[1]-0.03,foot[2]+0.05); boot.castShadow=true; g.add(boot);
+      const sho=[sd*0.27,sY,sZ], elb=[sd*0.36,1.26,0.2], hand=[sd*gripX,gripY,gripZ];
+      limb(g,sho,elb,0.042,0.04,brn,true); limb(g,elb,hand,0.04,0.038,brn,false); ball(g,0.062,hand[0],hand[1],hand[2],gl); }
+    // the plump striped body, leaning forward a little; the vest covers the chest and leaves the stripes showing below
+    const body=new THREE.Group(); body.position.set(0,1.18,-0.2); body.rotation.x=0.22; g.add(body);
+    // chubby: a wide round body with a big belly pushed out in front (the vest stops above it, so the stripes go round the belly)
+    ball(body,0.31,0,0,0,yel,1.1,1.0,1.0); ball(body,0.27,0,-0.07,0.1,yel,1.12,0.95,1.05);   // body + belly
+    for(const [y,s,z] of [[-0.16,0.86,0.06],[-0.04,1.0,0.08],[0.08,0.98,0.05]]){ const r=new THREE.Mesh(new THREE.CylinderGeometry(0.314*s,0.314*s,0.055,24),brn); r.position.set(0,y,z); r.scale.set(1.1,1,1.08); body.add(r); }
+    const v=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.32,0.17,24,1,true),vest); v.material.side=THREE.DoubleSide; v.position.y=0.17; v.scale.set(1.1,1,1); v.castShadow=true; body.add(v);
+    const rb=new THREE.Mesh(new THREE.CylinderGeometry(0.31,0.318,0.03,24,1,true),band); rb.position.y=0.14; rb.scale.set(1.11,1,1.01); body.add(rb);   // reflective strip
+    ball(body,0.07,0,-0.31,-0.04,brn,1,0.8,1);   // the little tail point
+    const wings=[]; for(const sd of [1,-1]){ const w=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,8),BEE_WING); w.scale.set(1.25,0.75,0.12); w.position.set(sd*0.24,0.22,-0.3); w.rotation.set(0.35,sd*0.5,sd*0.5); body.add(w); wings.push(w); }
+    // head: big and round, yellow, with goggles and a smile, under the brand's helmet
+    const hz=-0.02, hy=1.68; ball(g,0.05,0,hy-0.2,hz-0.04,brn);   // neck
+    const head=ball(g,0.21,0,hy,hz,yel,1.05,0.97,1);   // round, chubby cheeks
+    for(const sd of [1,-1]){ const r=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.018,8,16),band); r.position.set(sd*0.075,hy+0.03,hz+0.17); g.add(r);
+      const l=new THREE.Mesh(new THREE.CircleGeometry(0.058,16),lens); l.position.set(sd*0.075,hy+0.03,hz+0.178); g.add(l); }
+    const strap=new THREE.Mesh(new THREE.TorusGeometry(0.198,0.014,6,24),brn); strap.position.set(0,hy+0.03,hz); strap.rotation.x=Math.PI/2; g.add(strap);
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(0.05,0.012,6,12,Math.PI),brn); smile.position.set(0,hy-0.08,hz+0.185); smile.rotation.z=Math.PI; g.add(smile);
+    const hm=ball(g,0.215,0,hy+0.07,hz-0.02,c.helmet,1,0.7,1.08); hm.position.y+=0.03;   // open-face helmet
+    for(const sd of [1,-1]){ limb(g,[sd*0.07,hy+0.2,hz+0.02],[sd*0.15,hy+0.38,hz+0.1],0.014,0.012,brn,false); ball(g,0.035,sd*0.15,hy+0.39,hz+0.1,yel); }   // antennae through the helmet
+    void head; return {wings}; }
   // motorcycle body (shared by your bike and NPC bikes); paint = tank/covers/fenders
   function motoBody(g,paint){
     const F=0.72, R=-0.72, r=0.32;

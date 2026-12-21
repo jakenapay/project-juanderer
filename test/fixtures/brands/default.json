@@ -10,8 +10,7 @@
     }
   },
   "gameplay": {
-    "service": "both",
-    "cheats": false
+    "service": "delivery"
   },
   "theme": {
     "primary": "#f6c900",
@@ -23,7 +22,8 @@
     "box": "",
     "houseWall": "",
     "houseRoof": "",
-    "houseShare": 0.5
+    "houseShare": 0.5,
+    "rider": "person"
   },
   "billboards": {
     "density": 0.35,

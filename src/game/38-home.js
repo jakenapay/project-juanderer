@@ -17,5 +17,5 @@
     if(!homeInside) return true;
     fade.classList.add("on"); setTimeout(()=>{ const night=gameHour>=19||gameHour<6; health=1; fixFlat(); hunger=1; if(night) gameHour=7;
       toast(night?"Slept until 07:00 · bike fixed · ate breakfast":"Rested at home · bike fixed · had a meal"); saveGame(); fade.classList.remove("on"); },650); return true; }
-  addEventListener("keydown",e=>{ if(e.repeat||photo.on) return; if(e.code==="KeyG") homeAction(); });
+  // AI-CONTEXT(simplified): homes are scenery now (no money to buy one), so G does nothing here and updateHome is not called
 

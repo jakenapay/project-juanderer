@@ -34,12 +34,8 @@
   },
 
   "gameplay": {
-    // Which jobs the game offers: "delivery" (parcels from restaurants to houses), "passenger" (rides), or "both".
-    "service": "both",
-
-    // true adds the cheat codes paldo (+$1,000) and omsim (full fuel, food and health). false leaves them out of the game.
-    // Keep false for clients. No quotes: true or false.
-    "cheats": false
+    // Which jobs the game gives you (one starts on its own): "delivery" (orders from the store to houses), "passenger" (rides), or "both".
+    "service": "delivery"
   },
 
   "theme": {
@@ -65,7 +61,10 @@
     // Roofs of those houses. "" = secondary tinted with primary. Example: "#9c5a4a"
     "houseRoof": "",
     // How many houses wear the brand's colours, from 0 (none) to 1 (all). No quotes. Examples: 0, 0.5, 1
-    "houseShare": 0.5
+    "houseShare": 0.5,
+    // Who rides the bike: "person" (a rider in the shirt and helmet colours) or "bee" (an original cartoon bee courier
+    // wearing the same helmet, with a vest in the shirt colour). Examples: "person", "bee"
+    "rider": "person"
   },
 
   "billboards": {

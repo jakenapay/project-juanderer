@@ -11,10 +11,11 @@
     const words=N.split(/\s+/).slice(0,3); let s=84; const fnt=z=>'800 '+z+'px "Nunito Sans",Arial,sans-serif'; for(;s>18;s-=2){ x.font=fnt(s); if(words.every(w=>x.measureText(w).width<=232) && words.length*s*1.05<=190) break; }
     words.forEach((w,i)=>x.fillText(w,128,(206-(words.length-1)*s*1.05)/2+i*s*1.05+2)); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return t; })();
   const BOX_LABEL=new THREE.MeshBasicMaterial({map:BOX_TEX});
-  let bikeBox=null;
+  let bikeBox=null, beeWings=null;   // the bee rider's wings flutter a little as you ride (42-frame.js)
   function buildCar(){
     const g=new THREE.Group(), W=motoBody(g,bodyMat);
-    riderFig(g,{top:RIDER_SHIRT,pants:0x2e3442,skin:0xe2b48c,helmet:RIDER_HELMET},false);
+    if(BRAND.rider==="bee") beeWings=riderBee(g,{top:RIDER_SHIRT,helmet:RIDER_HELMET,gloves:RIDER_SHIRT}).wings;
+    else riderFig(g,{top:RIDER_SHIRT,pants:0x2e3442,skin:0xe2b48c,helmet:RIDER_HELMET},false);
     { const b=new THREE.Group(), W2=0.31, H=0.54, D=0.3, Y=1.3, Z=-0.82, lb=(w,h,x,y,z,ry,rx)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),BOX_LABEL); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,0); b.add(m); };   // top box on the rear rack, label on every face you can see
       box(b,W2*2,H,D*2,0,Y,Z,BOX_MAT); box(b,W2*2+0.04,0.06,D*2+0.04,0,Y+H/2-0.1,Z,BOX_TRIM); box(b,0.34,0.04,0.34,0,Y-H/2-0.02,Z,SEATM);
       lb(W2*2-0.06,H-0.16,0,Y-0.05,Z-D-0.006,Math.PI); lb(D*2-0.06,H-0.16,W2+0.006,Y-0.05,Z,Math.PI/2); lb(D*2-0.06,H-0.16,-W2-0.006,Y-0.05,Z,-Math.PI/2); { const top=new THREE.Mesh(new THREE.PlaneGeometry(W2*2-0.06,D*2-0.06),BOX_LABEL); top.position.set(0,Y+H/2+0.006,Z); top.rotation.set(-Math.PI/2,0,Math.PI); b.add(top); }   /* reads from behind, where the camera sits */

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs";
-import { launch, serve, openGame, baseSave, buildBrand, buildFile, previewBuild, configFor, BRAND_ID } from "./helpers.mjs";
+import { launch, serve, openGame, baseSave, buildBrand, previewBuild, configFor, BRAND_ID } from "./helpers.mjs";
 import { build } from "vite";
 
 let browser;
@@ -71,7 +71,6 @@ for (const [why, settings, message] of [
   ["a misspelled section", withGood({ theem: {} }), /theem is not a setting/],
   ["a wrong colour", withGood({ theme: { primary: "orange" } }), /not a hex colour/],
   ["a wrong service", withGood({ gameplay: { service: "cargo" } }), /delivery, passenger or both/],
-  ["cheats in quotes", withGood({ gameplay: { cheats: "true" } }), /true or false, without quotes/],
   ["a number in quotes", withGood({ billboards: { density: "0.5" } }), /number from 0 to 1/],
   ["a name over the limit", withGood({ brand: { name: "x".repeat(41) } }), /over 40 characters/],
   ["a blank brand name", { brand: { id: "acme" } }, /brand\.name is blank/],
@@ -114,12 +113,4 @@ test("a build refuses an old VITE_ setting from the terminal, so only brand.json
   process.env.VITE_THEME_PRIMARY = "#ff0000";
   try { await assert.rejects(buildIn(dir), /VITE_THEME_PRIMARY .* settings now live in brand\.json/); }
   finally { delete process.env.VITE_THEME_PRIMARY; }
-}));
-
-test("the cheat codes are only in a build that turns them on", { timeout: 120000 }, () => inTempDir(async dir => {
-  write(dir, withGood({ gameplay: { cheats: true } }));
-  const outDir = path.join(dir, "out");
-  await buildFile(path.join(dir, "brand.json"), outDir);
-  const js = fs.readdirSync(path.join(outDir, "assets")).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(outDir, "assets", f), "utf8")).join("");
-  assert.ok(js.includes("paldo"), "cheats on, but the codes are missing");
 }));

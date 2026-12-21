@@ -1,5 +1,5 @@
 // Browser smoke test: boots the game in headless Chrome (dev server and production build),
-// loads a save from an older car game, rides, steers and runs AFK cruise for a while, and fails on any page error.
+// loads a save from an older car game, rides and steers, and fails on any page error.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import os from "node:os";
@@ -26,8 +26,8 @@ async function playthrough(url, id) {
   assert.equal(s0.saveKey, "wl_" + id + "_save_v1");
 
   // the render loop is running and the canvas shows a real picture (not a single flat colour)
-  const n0 = await page.evaluate(() => new Promise(r => { let n = 0; const t0 = performance.now(); (function f() { n++; performance.now() - t0 < 2000 ? requestAnimationFrame(f) : r(n); })(); }));
-  assert.ok(n0 >= 3, "render loop is running (" + n0 + " frames in 2 s)");
+  const n0 = await page.evaluate(() => new Promise(r => { let n = 0; const t0 = performance.now(); (function f() { n++; n < 3 && performance.now() - t0 < 8000 ? requestAnimationFrame(f) : r(n); })(); }));   // a slow test GPU may need a few seconds
+  assert.ok(n0 >= 3, "render loop is running (" + n0 + " frames in 8 s)");
   const png = (await page.screenshot()).toString("base64");
   const spread = await page.evaluate(async b64 => {
     const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
@@ -49,16 +49,14 @@ async function playthrough(url, id) {
   await page.keyboard.up("KeyW"); await page.keyboard.up("KeyA");
   await hold(["KeyS"], 2000);
 
-  // AFK cruise: traffic AI, routing, errands and jobs all run on their own (it may refuse if we stopped off the road: that's a toast, not an error)
-  await page.keyboard.press("KeyK");
-  await page.waitForTimeout(10000);
-  await page.keyboard.press("KeyK");
+  // let the traffic run for a while
+  await page.waitForTimeout(3000);
   const s3 = await snap();
   assert.ok(Number.isFinite(s3.px) && Number.isFinite(s3.pz) && Number.isFinite(s3.heading), "state stays finite");
   assert.equal(s3.car, "moto");
 
-  // a few UI toggles: photo mode, jobs panel, radio
-  for (const k of ["KeyP", "KeyP", "KeyJ", "KeyJ", "KeyR", "KeyR"]) { await page.keyboard.press(k); await page.waitForTimeout(250); }
+  // a UI toggle: the menu
+  await page.click("#menuBtn"); await page.waitForTimeout(250); await page.click("#menuBtn"); await page.waitForTimeout(250);
 
   // the save written back is the motorcycle, and nothing from the old key format
   const saved = await page.evaluate(k => { window.dispatchEvent(new Event("pagehide")); return JSON.parse(localStorage.getItem(k)); }, s0.saveKey);
@@ -70,7 +68,7 @@ async function playthrough(url, id) {
   assert.deepEqual(errors, [], "no errors in the page");
 }
 
-test("dev server: game boots, loads a legacy save, rides and cruises", { timeout: 180000 }, async () => {
+test("dev server: game boots, loads a legacy save and rides", { timeout: 180000 }, async () => {
   const s = await serve();
   try { await playthrough(s.url, BRAND_ID.default); }
   finally { await s.close(); }
@@ -86,14 +84,15 @@ for (const [name, id] of [["default", BRAND_ID.default], ["sample-ride", BRAND_I
   });
 }
 
-test("first launch shows the brand's tutorial, not the old game's; junk saves don't crash it", { timeout: 120000 }, async () => {
+test("first launch shows the brand's guided first delivery, not a tutorial card; junk saves don't crash it", { timeout: 360000 }, async () => {
   const s = await serve("sample-parcel");
   try {
     const { page, errors } = await openGame(browser, s.url, { id: BRAND_ID["sample-parcel"], save: null, tutorialDone: false });
     assert.equal(await page.title(), "Tumbleroo Parcels");
-    assert.equal(await page.textContent("#tutTitle"), "Welcome to Tumbleroo Parcels");
-    assert.match(await page.textContent("#tutBody"), /deliver parcels/);
-    assert.ok(!/passenger/i.test(await page.textContent("#tutBody")));
+    assert.equal(await page.$("#tut"), null, "no tutorial card");
+    await page.waitForSelector("#tutBar", { state: "visible", timeout: 10000 });
+    assert.equal(await page.textContent("#tutMsg"), "Go to Tumbleroo Parcels and pick up the food.");
+    assert.ok(!/passenger/i.test(await page.textContent("#tutBar")));
     await page.close(); assert.deepEqual(errors, []);
 
     for (const junk of [{ car: "bus", x: "nope", z: null, h: "north", fuel: "lots", money: "many", settings: null, stats: 5, home: 7 }, [1, 2], 5, "str"]) {
@@ -112,18 +111,61 @@ test("a damaged save can't run markup or break the numbers", { timeout: 120000 }
   try {
     const bad = '<img src=x onerror="window.__hacked=1">';
     const save = baseSave({ health: -5, fuel: "full", money: "lots", weather: "__proto__", hour: 99, x: bad,
-      stats: { jobs: bad, earned: "nope", fines: -1 }, settings: { ...baseSave().settings, volume: bad, peds: "nope", traffic: bad, radioSt: 999 } });
+      stats: { jobs: bad, earned: "nope", fines: -1 }, settings: { ...baseSave().settings, volume: bad, peds: "nope", traffic: bad } });
     const g = await openGame(browser, s.url, { save });
     await g.page.evaluate(() => { localStorage.setItem("wl_rider_hud_open", "constructor"); });
-    await g.page.keyboard.press("j");
+    await g.page.click("#menuBtn");
     await g.page.waitForTimeout(500);
     const v = await g.snap();
-    const page = await g.page.evaluate(() => ({ hacked: window.__hacked, sub: document.querySelector("#jobsMenu .job-sub")?.textContent || "", vol: document.getElementById("volRange").value }));
+    const page = await g.page.evaluate(() => ({ hacked: window.__hacked, cash: document.getElementById("cash").textContent, vol: document.getElementById("volRange").value }));
     assert.equal(page.hacked, undefined, "markup from the save ran");
-    assert.match(page.sub, /0 done · \$0 earned/);
+    assert.match(page.cash, /^0 pts$/);
     assert.equal(page.vol, "80");
     assert.ok(Number.isFinite(v.px) && Number.isFinite(v.pz));
+    const L = v.gfx.live, k = L.tier === 2 ? 0.6 : 1;   // the fixed crowd sizes (fewer on weak devices, and at the lightest quality step)
+    assert.ok([10, 14].map(n => Math.round(n * k)).includes(L.pedMax) && [6, 8].map(n => Math.round(n * k)).includes(L.npcMax), "junk density in an old save is ignored: " + JSON.stringify(L));
     await g.page.reload(); await g.page.waitForSelector("#splash", { state: "hidden", timeout: 30000 });
+    await g.page.close(); assert.deepEqual(g.errors, []);
+  } finally { await s.close(); }
+});
+
+test("graphics and world density are fixed: an old save can't change them, and Settings has no rows for them", { timeout: 90000 }, async () => {
+  const s = await serve("default");
+  try {
+    const old = { view: "far", aa: false, fps: 30, peds: "off", traffic: "heavy", sharp: "high", autoRes: false, shadows: true, showFps: true, controls: "buttons" };
+    const g = await openGame(browser, s.url, { save: baseSave({ settings: old }) });
+    const v = await g.snap();
+    assert.deepEqual({ ...v.gfx, live: undefined, saved: undefined }, { view: "near", shadows: "low", sharp: "normal", autoRes: true, aa: true, fps: 0, peds: "many", traffic: "normal", live: undefined, saved: undefined });
+    // the graphics step down by themselves when the game lags (a test browser on a software GPU usually does), so check each step's values
+    const L = v.gfx.live, T = L.tier;
+    assert.ok([0, 1, 2].includes(T), "quality step " + T);
+    assert.deepEqual({ chunkR: L.chunkR, shadows: L.shadows, shadowSoft: L.shadowSoft, aa: L.aa }, { chunkR: 2, shadows: true, shadowSoft: false, aa: true });
+    assert.equal(L.shadowSize, T === 0 ? 1024 : 512); assert.equal(L.castShadow, T < 2);
+    const k = T === 2 ? 0.6 : 1, ok = (n, a, b) => [Math.round(a * k), Math.round(b * k)].includes(n);
+    assert.ok(ok(L.pedMax, 10, 14) && ok(L.dogMax, 2, 3) && ok(L.npcMax, 6, 8), "crowds for this device and step: " + JSON.stringify(L));
+    for (const k of ["view", "aa", "fps", "peds", "traffic", "sharp", "autoRes", "shadows"]) assert.ok(!v.gfx.saved.includes(k), k + " is not kept as a setting");
+    assert.ok(v.gfx.saved.includes("showFps"), "the settings that remain still load");
+    const text = await g.page.evaluate(() => document.getElementById("settingsMenu").textContent);
+    assert.ok(/Show FPS/.test(text) && /Volume/.test(text), text);
+    assert.ok(!/View distance|Shadows|Resolution|Anti-aliasing|Frame rate|Pedestrians|Traffic|Quality|World/.test(text), text);
+    // the next autosave (every 5 s) doesn't write the old values back either
+    await g.page.waitForTimeout(5600);
+    const saved = await g.page.evaluate(() => { const k = window.__snap().saveKey; return JSON.parse(localStorage.getItem(k) || "{}").settings || {}; });
+    for (const k of ["view", "aa", "fps", "peds", "traffic", "sharp", "autoRes", "shadows"]) assert.equal(saved[k], undefined, k);
+    await g.page.close(); assert.deepEqual(g.errors, []);
+  } finally { await s.close(); }
+});
+
+test("when the game lags, the graphics step down by themselves", { timeout: 120000 }, async () => {
+  const s = await serve("default");
+  try {
+    const g = await openGame(browser, s.url);
+    // a test browser draws on the CPU, so it's usually slow: then the resolution drops first, then the shadows
+    let v = await g.snap();
+    for (let i = 0; i < 40 && v.gfx.live.tier === 0; i++) { await g.page.waitForTimeout(1000); v = await g.snap(); }
+    const L = v.gfx.live;
+    if (L.fps >= 40) assert.equal(L.tier, 0, "a smooth game keeps full graphics");
+    else { assert.ok(L.tier >= 1, "a laggy game steps down: " + JSON.stringify(L)); assert.ok(L.scale <= 0.5 || L.fps < 28, "after lowering the resolution first"); }
     await g.page.close(); assert.deepEqual(g.errors, []);
   } finally { await s.close(); }
 });

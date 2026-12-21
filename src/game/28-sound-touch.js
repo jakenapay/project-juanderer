@@ -5,7 +5,7 @@
   function audioInit(){ if(snd.ctx){ if(snd.ctx.state==="suspended") snd.ctx.resume(); return; }
     try{ const C=new (window.AudioContext||window.webkitAudioContext)(); snd.ctx=C; audioCtx=C;
       const master=C.createGain(); master.gain.value=snd.on?1:0; master.connect(C.destination); snd.master=master;
-      const o1=C.createOscillator(), o2=C.createOscillator(), lp=C.createBiquadFilter(), eg=C.createGain(); o1.type="sawtooth"; o2.type="square"; lp.type="lowpass"; lp.frequency.value=380; lp.Q.value=2; eg.gain.value=0;
+      const o1=C.createOscillator(), o2=C.createOscillator(), lp=C.createBiquadFilter(), eg=C.createGain(); o1.type="sawtooth"; o2.type="square"; lp.type="lowpass"; lp.frequency.value=380; lp.Q.value=1.1; eg.gain.value=0;
       const og2=C.createGain(); og2.gain.value=0.5; o1.connect(lp); o2.connect(og2); og2.connect(lp); lp.connect(eg); eg.connect(master); o1.start(); o2.start(); Object.assign(snd,{o1,o2,lp,eg});
       const buf=C.createBuffer(1,C.sampleRate*2,C.sampleRate), ch=buf.getChannelData(0); for(let i=0;i<ch.length;i++) ch[i]=Math.random()*2-1; snd.buf=buf;
       const noise=(type,fq,q)=>{ const src=C.createBufferSource(); src.buffer=buf; src.loop=true; const bf=C.createBiquadFilter(); bf.type=type; bf.frequency.value=fq; bf.Q.value=q; const g=C.createGain(); g.gain.value=0; src.connect(bf); bf.connect(g); g.connect(master); src.start(); return g; };
@@ -54,11 +54,14 @@
     g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(hi?0.16:0.11,t+0.002); g.gain.exponentialRampToValueAtTime(0.0001,t+0.028);
     o.connect(bp); bp.connect(g); g.connect(snd.master); o.start(t); o.stop(t+0.035); }
   function updateSound(drifting){ if(!snd.ctx) return; const t=snd.ctx.currentTime, v=Math.abs(speed), running=fuel>0 && health>0 && !towing;
-    const gear=Math.min(4,Math.floor(v/8)), inGear=v-gear*8, rpm=0.22+inGear/8*0.62+Math.max(0,gas)*0.16;            // a little gearbox: revs climb and drop through 5 gears
-    const f=36+rpm*92; snd.o1.frequency.setTargetAtTime(f,t,0.05); snd.o2.frequency.setTargetAtTime(f*0.5,t,0.05); snd.lp.frequency.setTargetAtTime(260+rpm*700,t,0.08);
+    // AI-CONTEXT(audio): rpm is clamped — boost (speed up to 42) used to push top-gear revs past 1, so pitch, filter brightness and gain kept climbing
+    const gear=Math.min(4,Math.floor(v/8)), inGear=Math.min(8,v-gear*8), rpm=Math.min(1,0.22+inGear/8*0.62+Math.max(0,gas)*0.16);   // a little gearbox: revs climb and drop through 5 gears
+    const f=36+rpm*92; snd.o1.frequency.setTargetAtTime(f,t,0.06); snd.o2.frequency.setTargetAtTime(f*0.5,t,0.06); snd.lp.frequency.setTargetAtTime(240+rpm*520,t,0.1);
     const J=currentCar==="jeep";
     const SPC=currentCar==="sports";
-    snd.eg.gain.setTargetAtTime(running&&!SPC?(J?0.6:1)*(0.022+0.03*Math.abs(gas)+rpm*0.012):0,t,0.08);
+    // AI-CONTEXT(audio): bike engine ~45% quieter than before and hard-capped so boost / high revs can't get harsh
+    const ENG_MAX=0.03, engLvl=Math.min(ENG_MAX,0.55*(0.022+0.03*Math.abs(gas)+rpm*0.012));
+    snd.eg.gain.setTargetAtTime(running&&!SPC?(J?0.6:1)*engLvl:0,t,0.12);
     if(snd.sp){ const S=snd.sp, g=Math.max(0,gas);
       if(SPC && running){
         // 6 short gears that rev out high; standing still, the throttle just blips the revs
@@ -66,7 +69,7 @@
         let want=v<0.6 ? 0.1+g*0.82 : 0.14+(gr===5?Math.min(1,inG*0.6):inG)*0.8+g*0.1; want=clamp(want,0.08,1);
         S.rN+=(want-S.rN)*(want>S.rN?0.22:0.12);
         const f=(850+S.rN*7400)/20;                                                                             // inline-six firing note: rpm/60 × 3
-        if(gr>S.gear && g>0.3 && v>2){ S.cutT=0.09; spBurst(t,900,1.1,0.22,0.06,0.8); } S.gear=gr;               // upshift: a split-second cut and a pop
+        if(gr>S.gear && g>0.3 && v>2){ S.cutT=0.09; spBurst(t,900,1.1,0.07,0.06,0.8); } S.gear=gr;               // upshift: a split-second cut and a pop
         S.cutT-=1/60;
         const limiter=S.rN>0.97 && g>0.5 && (performance.now()%90)<45;                                           // bouncing off the rev limiter
         const level=(0.1+0.11*g+S.rN*0.08)*(limiter?0.3:1)*(S.cutT>0?0.2:1);
@@ -82,7 +85,7 @@
         S.tw.frequency.setTargetAtTime(2300+S.boost*4300,t,0.08); S.twg.gain.setTargetAtTime(S.boost*0.02,t,0.08);
         S.lastGas=g;
         // overrun: lifting off at speed, the exhaust crackles
-        S.popT-=1/60; if(g<0.05 && v>6 && S.rN>0.3 && S.popT<=0 && Math.random()<0.3){ S.popT=0.05+Math.random()*0.18; spBurst(t,1200+Math.random()*1800,1,0.16+Math.random()*0.14,0.04+Math.random()*0.05,0.7+Math.random()*0.6); }
+        S.popT-=1/60; if(g<0.05 && v>6 && S.rN>0.3 && S.popT<=0 && Math.random()<0.3){ S.popT=0.05+Math.random()*0.18; spBurst(t,1200+Math.random()*1800,1,0.05+Math.random()*0.04,0.04+Math.random()*0.05,0.7+Math.random()*0.6); }
       } else { S.sg.gain.setTargetAtTime(0,t,0.06); S.twg.gain.setTargetAtTime(0,t,0.06); S.boost=0; S.lastGas=0; } }
     if(snd.mo){ const fj=24+rpm*70;                                                                          // jeepney open pipe: raw and loud
       snd.mo.frequency.setTargetAtTime(fj,t,0.04); snd.lfo.frequency.setTargetAtTime(fj*0.5,t,0.04); snd.mlp.frequency.setTargetAtTime(800+rpm*1600+Math.max(0,gas)*900,t,0.06);
@@ -91,12 +94,12 @@
       // lifting off (and now and then at idle): the open pipe pops and crackles
       snd.popT-=1/60; const off=gas<=0.05&&v>4, idle=v<1;
       if(J && running && snd.popT<=0 && Math.random()<(off?0.35:idle?0.02:0)){ snd.popT=off?0.04+Math.random()*0.14:0.6+Math.random()*1.2; const C=snd.ctx, src=C.createBufferSource(); src.buffer=snd.buf; src.playbackRate.value=0.7+Math.random()*0.7;
-        const bp=C.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=600+Math.random()*1400; bp.Q.value=0.9; const g=C.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.28+Math.random()*0.2,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+0.04+Math.random()*0.05);
+        const bp=C.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=600+Math.random()*1400; bp.Q.value=0.9; const g=C.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.085+Math.random()*0.06,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+0.04+Math.random()*0.05);
         src.connect(bp); bp.connect(g); g.connect(snd.master); src.start(t,Math.random()*1.5); src.stop(t+0.14); } }
     snd.squeal.gain.setTargetAtTime(drifting&&Math.abs(vLat)>2?Math.min(0.07,Math.abs(vLat)*0.012):0,t,0.05);
     snd.road.gain.setTargetAtTime(Math.min(0.05,v*0.0022),t,0.1);
     snd.rain.gain.setTargetAtTime(wx.rain*0.05,t,0.3);
-    const reversing=(speed<-0.3 || (ap.active && ap.gear==="R")) && running, beepOn=reversing && (performance.now()%900)<450;   // beep… beep… while backing up
+    const reversing=speed<-0.3 && running, beepOn=reversing && (performance.now()%900)<450;   // beep… beep… while backing up
     if(snd.rev) snd.rev.gain.setTargetAtTime(beepOn?0.05:0,t,0.008); }
 
   // =========================== TOUCH CONTROLS ===========================
@@ -114,7 +117,7 @@
     const dz=0.14, shape=v=>Math.abs(v)<dz?0:Math.sign(v)*(Math.abs(v)-dz)/(1-dz);
     const set=(x,y)=>{ let dx=x-cx, dy=y-cy; const L=Math.hypot(dx,dy); if(L>R){ dx*=R/L; dy*=R/L; } knob.style.transform="translate("+dx.toFixed(1)+"px,"+dy.toFixed(1)+"px)";
       joy.steer=-shape(dx/R); joy.thr=-shape(dy/R);
-      keys.KeyA=joy.steer>0.05; keys.KeyD=joy.steer<-0.05; keys.KeyW=joy.thr>0.05; keys.KeyS=joy.thr<-0.05; };   // so cruise / auto-park hand control back, as with the buttons
+      keys.KeyA=joy.steer>0.05; keys.KeyD=joy.steer<-0.05; keys.KeyW=joy.thr>0.05; keys.KeyS=joy.thr<-0.05; };   // the stick drives through the same keys as the buttons
     base.addEventListener("pointerdown",e=>{ e.preventDefault(); if(joy.id!==null) return; joy.id=e.pointerId; try{ base.setPointerCapture(e.pointerId); }catch(_){}
       const r=base.getBoundingClientRect(); cx=r.left+r.width/2; cy=r.top+r.height/2; R=r.width*0.34; joy.on=true; base.classList.add("on"); set(e.clientX,e.clientY); audioInit(); });
     base.addEventListener("pointermove",e=>{ if(e.pointerId===joy.id) set(e.clientX,e.clientY); });

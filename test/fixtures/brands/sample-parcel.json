@@ -10,8 +10,7 @@
     }
   },
   "gameplay": {
-    "service": "delivery",
-    "cheats": false
+    "service": "delivery"
   },
   "theme": {
     "primary": "#e8590c",

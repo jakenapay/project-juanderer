@@ -22,7 +22,7 @@
       if(q.t>0 && u<1){ q.ph+=dt*7; const sw=Math.sin(q.ph)*0.55; pedPose(q.m,sw); }
       if(q.t>q.dur+0.25){ scene.remove(q.m.g); q.m.g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); stopPeds.splice(i,1); } } }
   const GUARD_K=["state","mov","latP","lat","latYaw","tpar","ang","ringTrav","rph","rt","lp","lpv","ln","lx","lz","yaw","ox","oz","oyaw","wpi"];
-  function guardSnap(n){ if(n.isPlayer || Math.abs(n.lx-pos.x)+Math.abs(n.lz-pos.z)>16) return null; const o={hit:npcPlayerHit(n,0.08),d:Math.hypot(n.lx-pos.x,n.lz-pos.z)}; for(const k of GUARD_K) o[k]=n[k]; return o; }
+  function guardSnap(n){ if(Math.abs(n.lx-pos.x)+Math.abs(n.lz-pos.z)>16) return null; const o={hit:npcPlayerHit(n,0.08),d:Math.hypot(n.lx-pos.x,n.lz-pos.z)}; for(const k of GUARD_K) o[k]=n[k]; return o; }
   function guardCheck(n,S0,dt){ // a car's body never moves into the player's car (it stops and the usual stuck logic takes over)
     if(!S0 || n.state!==S0.state) return;
     if(npcPlayerHit(n,0.08) && (!S0.hit || Math.hypot(n.lx-pos.x,n.lz-pos.z)<S0.d-1e-4)){

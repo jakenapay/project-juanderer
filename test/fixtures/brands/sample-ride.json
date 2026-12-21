@@ -10,8 +10,7 @@
     }
   },
   "gameplay": {
-    "service": "passenger",
-    "cheats": false
+    "service": "passenger"
   },
   "theme": {
     "primary": "#d6336c",

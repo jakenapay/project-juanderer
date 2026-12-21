@@ -38,7 +38,7 @@
   const hpFill=document.getElementById("hpFill"), hpPct=document.getElementById("hpPct"), hpPanel=document.getElementById("health"), hpIcon=document.querySelector("#health svg");
   function damage(amt){ if(towing||amt<=0) return; health=Math.max(0,health-amt);
     hpPanel.classList.remove("hit"); void hpPanel.offsetWidth; hpPanel.classList.add("hit");
-    if(health<=0){ speed=0; vLat=0; if(ap.active) stopAutoPark("Bike broken down"); toast("Bike broken down — press T to tow to a mechanic"); } }
+    if(health<=0){ speed=0; vLat=0; toast("Bike broken down — press T to tow to a mechanic"); } }
   const hgFill=document.getElementById("hgFill"), hgPct=document.getElementById("hgPct"), hgIcon=document.querySelector("#hunger svg");
   function updateFuelHUD(nearPump){
     { const p=Math.round(hunger*100); hgFill.style.width=p+"%"; const c=hunger<0.2?"#d94f45":(hunger<0.4?"#e0a030":null);
@@ -81,5 +81,3 @@
       setTimeout(()=>{ towing=false; },550);
     },550);
   }
-
-  // =========================== AUTO-PARK ===========================

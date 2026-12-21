@@ -45,7 +45,7 @@
   const laneCoord=(axis,line,dir,lp)=>line+laneSign(axis,dir)*(isAve(axis,line)?1.5+AVE_LANE*(lp||0):LANE);
   function laneFree(n,ln){ // room to slide into lane ln (nothing alongside or just behind/ahead in it)?
     const tc=laneCoord(n.axis,n.line,n.dir,ln), test=(x,z)=>{ const lat=n.axis==="z"?x:z, al=n.axis==="z"?z:x, d=n.dir*(al-n.mov); return Math.abs(lat-tc)<1.7 && d>-11 && d<9; };
-    if(!n.isPlayer && test(pos.x,pos.z)) return false;
+    if(test(pos.x,pos.z)) return false;
     for(const o of npcs){ if(o===n) continue; const p=o.mesh.position; if(test(p.x,p.z)) return false; }
     return true; }
   function mergeGap(n){ // a car stuck in the kerb lane must stop where that lane ends
@@ -57,9 +57,8 @@
     if(n.lp===n.ln){ let want=n.ln;
       if(!n.decided && d2j>LEAD+1 && d2j<42){ const pl=npcPlanAt(n); if(pl==="right") want=0; else if(pl==="left" && !(cl<d2j)) want=1; }   // driver's left turn → inner lane, right turn → kerb lane
       const B=n.blocker; if(B && typeof B==="object" && !B.pts && (B.vel||0)<n.spd*0.6 && gap<14 && d2j>26 && (!n.mode||n.mode==="normal")) want=1-n.ln;   // pass a slow bike
-      if(B==="player" && !n.isPlayer && Math.abs(speed)<0.3 && gap<16 && d2j>14 && (!n.mode||n.mode==="normal")) want=1-n.ln;   // you're stopped in its lane → move over early
-      if(n.isPlayer && cruise.stopAt!=null && cruise.stopAt<45) want=1;
-      if(n.wantKerb || n.js) want=1;                                                                                           // working NPC heading for the kerb                                                       // AFK: pull to the kerb lane for a pickup
+      if(B==="player" && Math.abs(speed)<0.3 && gap<16 && d2j>14 && (!n.mode||n.mode==="normal")) want=1-n.ln;   // you're stopped in its lane → move over early
+      if(n.wantKerb || n.js) want=1;                                                                                           // working NPC heading for the kerb
       if(cl<36) want=0;                                                                                                        // lane ends ahead → merge
       if(want===1 && cl<14) want=0;
       if(want!==n.ln && laneFree(n,want)){ n.ln=want; n.lcS=gap<14?clamp((gap-1.2)/0.75,4.5,10):10; } }   // something close ahead → a tighter lane change
@@ -136,7 +135,7 @@
     n.ln=n.lp=n.lpv=(isAve(axis,line) && Math.random()<0.5 && !outerClosed(axis,line,dir,mov) && closeAhead(axis,line,dir,mov)>30)?1:0;
     setDrivePos(n); n.mesh.position.set(n.lx,0,n.lz); n.mesh.rotation.y=n.yaw; n.vyaw=n.yaw; scene.add(m.g); npcs.push(n);
   }
-  function npcPlanAt(n){ if(n.isPlayer && cruiseGoal()) return errandPlan(n); const key=n.axis+n.line+"|"+n.nextInt; if(n.planFor!==key){ n.planFor=key; const c=Math.random(); n.plan=c<0.5?"straight":(c<0.75?"right":"left"); } return n.plan; }
+  function npcPlanAt(n){ const key=n.axis+n.line+"|"+n.nextInt; if(n.planFor!==key){ n.planFor=key; const c=Math.random(); n.plan=c<0.5?"straight":(c<0.75?"right":"left"); } return n.plan; }
   function enterTurn(n,Xc,Zc,side){ n.turnSide=side;
     let exAxis,exDir,exLine;
     if(n.axis==="z"){ exAxis="x"; exLine=Zc; exDir = n.dir>0 ? (side==="right"?1:-1) : (side==="right"?-1:1); }
@@ -152,7 +151,7 @@
     n.exit={axis:exAxis,line:exLine,dir:exDir,mov:exMov,ln:exLn}; n.lcYaw=0;
   }
   // ---- roundabouts: curve in from the lane onto the ring, circulate (island on the driver's left), curve out onto the exit lane ----
-  const RING_IN=14, RING_SWEEP=0.6;   // (ring radius RING_R=9 is shared with auto-park) · curves on/off start 14 m from the centre · how far round the ring they join / leave
+  const RING_IN=14, RING_SWEEP=0.6;   // (ring radius RING_R=9 is shared with the parking planner) · curves on/off start 14 m from the centre · how far round the ring they join / leave
   const ringDir=a=>[Math.sin(a),-Math.cos(a)];  // travel direction on the ring at angle a (the angle decreases as cars go round)
   function lineHit(px,pz,dx,dz,qx,qz,ex,ez){ const den=dx*ez-dz*ex; return Math.abs(den)<1e-6?null:((qx-px)*ez-(qz-pz)*ex)/den; }   // p+s·d meets q+u·e → s
   function ringCurve(n,p0,d0,p2,d2){ // a smooth curve from p0 (heading d0) to p2 (heading d2): its control point is where the two headings meet
@@ -167,10 +166,9 @@
     n.state="ring"; n.cx=Xc; n.cz=Zc; n.Rr=RING_R; n.ringTrav=0;
     if(far){ n.ang=laneMeetsRing(Xc,Zc,p0[0],p0[1],d0[0],d0[1])-RING_SWEEP; n.rph="in"; ringCurve(n,p0,d0,[Xc+Math.cos(n.ang)*RING_R,Zc+Math.sin(n.ang)*RING_R],ringDir(n.ang)); }
     else { n.ang=Math.atan2(p0[1]-Zc,p0[0]-Xc); n.rph="on"; }   // already at the ring (spawned there): just join it
-    // which arm to leave by: first right / straight on / left (the AFK car takes the one towards its goal)
+    // which arm to leave by: first right / straight on / left
     const armIn=Math.round(Math.atan2(p0[1]-Zc,p0[0]-Xc)/(Math.PI/2)), arms=[1,2,3].map(k=>(armIn-k)*Math.PI/2), r=Math.random();
     let exitA=arms[r<0.35?0:r<0.75?1:2];
-    if(n.isPlayer && cruiseGoal()){ const T=errandRoadPt(); let bd=-1e9; for(const c of arms){ const d=Math.cos(c)*(T.x-Xc)+Math.sin(c)*(T.z-Zc); if(d>bd){ bd=d; exitA=c; } } }
     const u=[Math.cos(exitA),Math.sin(exitA)], axis=Math.abs(u[0])>0.5?"x":"z", dir=(axis==="x"?u[0]:u[1])>0?1:-1, line=axis==="x"?Zc:Xc,
       mov=(axis==="x"?Xc:Zc)+dir*RING_IN, lc=laneCoord(axis,line,dir,0), q=axis==="x"?[mov,lc]:[lc,mov];
     const a2=laneMeetsRing(Xc,Zc,q[0],q[1],u[0],u[1])+RING_SWEEP;   // start curving off here
@@ -217,7 +215,7 @@
     } else if(dist>0 && dist<RING_IN+5 && !n.decided && isRoundabout(Xc,Zc)){
       // roundabout rule: give way to traffic already circulating (approaching the entry from your left, CCW) — wait before the curve in
       const ea=Math.atan2(n.mesh.position.z-Zc, n.mesh.position.x-Xc);
-      for(const o of npcs.concat(cruise.on&&cruise.n&&cruise.n!==n?[cruise.n]:[])){ if(o===n || o.state!=="ring" || o.rph==="out" || o.cx!==Xc || o.cz!==Zc) continue;
+      for(const o of npcs){ if(o===n || o.state!=="ring" || o.rph==="out" || o.cx!==Xc || o.cz!==Zc) continue;
         const ad=((o.ang-ea)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);   // circulating car still "before" our entry point
         if(ad<1.7){ gap=Math.min(gap,Math.max(0,dist-RING_IN-0.3)); break; } }
     }
@@ -278,7 +276,7 @@
       if(fwd>0 && fwd<15+ex && side<2.3 && fwd-3.2-ex<best){ best=fwd-3.2-ex; n.blocker=who; } };
     const passFoot=(tx,tz,who,ohw)=>{ const rx=tx-nx, rz=tz-nz, fwd=rx*fx+rz*fz, side=Math.abs(rx*fz-rz*fx), ex=myX+(who==="player"?Math.max(0,CAR_HL-2.1):((who&&who.hl)||2.1)-2.1);
       if(fwd>0 && fwd<15+ex && side<npcHW(n)+ohw+0.15 && fwd-3.2-ex<best){ best=fwd-3.2-ex; n.blocker=who; } };   // pulling around: only blocked while our bodies still overlap sideways
-    if(!n.isPlayer) passFoot(pos.x,pos.z,"player",CAR_HW);                // your car: blocked only while its body overlaps ours sideways
+    passFoot(pos.x,pos.z,"player",CAR_HW);                // your car: blocked only while its body overlaps ours sideways
     for(const o of npcs){ if(o===n) continue;
       if(n.ghostT>0) continue;                                   // last resort: squeeze past other NPCs
       if(n.prioT>0 && o===n.prioOver) continue;                  // it was given right of way over this car
@@ -292,7 +290,7 @@
     return best;
   }
   function npcHW(n){ return n.two?0.45:(n.bus||n.truck||n.jeep)?1.2:1.0; }
-  function npcPlayerHit(n,m){ if(n.isPlayer) return false; const y=n.yaw+(n.oyaw||0)+(n.latYaw||0)+(n.lcYaw||0), x=n.lx+(n.ox||0), z=n.lz+(n.oz||0), c=Math.cos(y), s_=Math.sin(y), ch=Math.cos(heading), sh=Math.sin(heading);
+  function npcPlayerHit(n,m){ const y=n.yaw+(n.oyaw||0)+(n.latYaw||0)+(n.lcYaw||0), x=n.lx+(n.ox||0), z=n.lz+(n.oz||0), c=Math.cos(y), s_=Math.sin(y), ch=Math.cos(heading), sh=Math.sin(heading);
     if(Math.abs(x-pos.x)+Math.abs(z-pos.z)>14) return false;
     return obbOverlap(x,z,c,-s_,s_,c,npcHW(n)-0.05+m,(n.hl||2.1)-0.1+m, pos.x,pos.z,ch,-sh,sh,ch,CAR_HW,CAR_HL); }
   function rearGap(n){ // room behind (for reversing)

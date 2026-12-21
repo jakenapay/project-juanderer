@@ -7,8 +7,7 @@
     "credit": { "name": "", "url": "" }
   },
   "gameplay": {
-    "service": "delivery",
-    "cheats": true
+    "service": "delivery"
   },
   "theme": {
     "primary": "#ffc522",
@@ -20,7 +19,8 @@
     "box": "#e5173f",
     "houseWall": "#fff1c7",
     "houseRoof": "#e5173f",
-    "houseShare": 0.4
+    "houseShare": 0.4,
+    "rider": "bee"
   },
   "billboards": {
     "density": 0.4,

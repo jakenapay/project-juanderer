@@ -68,8 +68,8 @@ export const buildFile = (file, outDir, options = {}) => build(configFor(file, {
 export const buildBrand = (name, outDir, options = {}) => buildFile(brandFile(name), outDir, options);
 export const previewBuild = (outDir, options = {}) => preview({ logLevel: "error", plugins: [fixtureArt()], ...options, build: { outDir }, preview: { port: 0, open: false } });
 
-// light graphics: the tests usually run on a software GPU, and the game's clock is capped per frame
-export const FAST = { shadows: false, aa: false, sharp: "low", view: "near", autoRes: false, fps: 0, peds: "few", traffic: "light", fines: false };
+// the settings a test save carries (graphics are fixed in the game, see 40-settings-save.js)
+export const FAST = { fines: false };   // graphics and world density are fixed in the game now, so a save can't make it lighter
 export const SEED = 12345;
 export const baseSave = (extra = {}) => ({ seed: SEED, x: -1.5, z: 0, h: 0, fuel: 1, health: 1, hunger: 1, hour: 10, weather: "clear", money: 1000, settings: FAST, ...extra });
 
@@ -81,7 +81,7 @@ export async function openGame(browser, url, { id = "rider", save = baseSave(), 
     if (save) localStorage.setItem("wl_" + id + "_save_v1", JSON.stringify(save));
     if (tutorialDone) localStorage.setItem("wl_" + id + "_tutorial_done", "1");
     localStorage.setItem("wl_" + id + "_hud_open", "");
-    window.__gameTest = { snapshot(fn) { window.__snap = fn; } };
+    window.__gameTest = { snapshot(fn) { window.__snap = fn; }, goTo(fn) { window.__goTo = fn; } };   // goTo: test harness only, places the bike
   }, { id, save, tutorialDone });
   await page.goto(url);
   await page.waitForFunction(() => typeof window.__snap === "function", null, { timeout: 60000 });

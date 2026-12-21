@@ -35,12 +35,12 @@
     gps={kind,t}; gpsRoute(); gpsInfo.hidden=false; beacon.visible=true; beacon.position.set(t.x,terrainH(t.x,t.z),t.z);
     document.querySelector('.gps[data-gps="'+kind+'"]').setAttribute("aria-pressed","true"); }
   gpsBtns.forEach(b=>b.addEventListener("click",()=>setGps(b.dataset.gps)));
-  function gpsTo(t,label){ gpsBtns.forEach(b=>b.setAttribute("aria-pressed","false")); gps={kind:"job",t:{x:t.x,z:t.z,rx:t.rx,rz:t.rz},label}; gpsRoute(); gpsInfo.hidden=false;
+  function gpsTo(t,label){ gpsBtns.forEach(b=>b.setAttribute("aria-pressed","false")); gps={kind:"job",t:{x:t.x,z:t.z,rx:t.rx,rz:t.rz},label}; gpsRoute(); gpsInfo.hidden=true;   /* the job chip at the top already says where and how far */
     beacon.visible=true; beacon.position.set(t.x,terrainH(t.x,t.z),t.z); }
   function updateGps(dt){ if(!gps) return; gpsRouteT-=dt; if(gpsRouteT<=0){ gpsRouteT=0.4; gpsRoute(); }
     const d=Math.hypot(pos.x-gps.t.x,pos.z-gps.t.z);
     if(gps.kind!=="job" && d<(gps.t.top?7:13)){ toast("Arrived · "+GPS_NAME[gps.kind]); setGps(null); return; }
-    const txt=(gps.label||GPS_NAME[gps.kind])+" · "+(gps.len<1000?Math.round(gps.len/10)*10+" m":(gps.len/1000).toFixed(1)+" km"); if(gpsInfo.textContent!==txt) gpsInfo.textContent=txt;
+    const txt=(gps.label||GPS_NAME[gps.kind])+" · "+(gps.len<1000?Math.round(gps.len/10)*10+" m":(gps.len/1000).toFixed(1)+" km"); if(!gpsInfo.hidden && gpsInfo.textContent!==txt) gpsInfo.textContent=txt;
     beacon.children[1].scale.setScalar(1+0.15*Math.sin(performance.now()*0.004)); }
   // ---- phones / small screens: a small round minimap (roads, route, destination, police, you); the GPS buttons fold behind a pin ----
   const mapWrap=document.getElementById("mapWrap"), gpsToggle=document.getElementById("gpsToggle"), compactMQ=matchMedia("(max-width:560px)");
@@ -73,13 +73,14 @@
     for(let gx=x0;gx<=x1;gx++) for(let gz=z0;gz<=z1;gz++){ const X=gx*CHUNK, Z=gz*CHUNK;
       if(isRoundabout(X,Z)){ c.lineWidth=5.5; c.beginPath(); c.arc(X,Z,9,0,Math.PI*2); c.stroke(); c.fillStyle="#cfe0c0"; c.beginPath(); c.arc(X,Z,5.6,0,Math.PI*2); c.fill(); }
       else if(hasLights(X,Z)){ c.fillStyle="#f2c23e"; c.fillRect(X-2,Z-2,4,4); } }
+    c.strokeStyle="#111"; c.lineWidth=2.2; c.setLineDash([]); c.strokeRect(-MAP_EDGE,-MAP_EDGE,2*MAP_EDGE,2*MAP_EDGE);   // the map's wall: a plain black line
     if(gps&&gps.route){ c.strokeStyle=BRAND.colors.accent; c.lineWidth=3.6; c.lineJoin="round"; c.beginPath(); gps.route.forEach((p,i)=>i?c.lineTo(p.x,p.z):c.moveTo(p.x,p.z)); c.stroke(); }
     // icons (drawn upright in screen space)
     c.setTransform(1,0,0,1,0,0);
     const toS=(x,z)=>{ const dx=x-pos.x, dz=z-pos.z; return [half+(dx*Rx+dz*Rz)*sc, half-(dx*Fx+dz*Fz)*sc]; };
-    const icon=(x,z,col,glyph)=>{ const [sx,sy]=toS(x,z); if(sx<-8||sy<-8||sx>mini.width+8||sy>mini.height+8) return; const r=6.2*dpr;
+    const icon=(x,z,col,glyph,k=1)=>{ const [sx,sy]=toS(x,z); if(sx<-8||sy<-8||sx>mini.width+8||sy>mini.height+8) return; const r=6.2*dpr*k;
       c.fillStyle=col; c.beginPath(); c.arc(sx,sy,r,0,Math.PI*2); c.fill(); c.strokeStyle="#fff"; c.lineWidth=1.4*dpr; c.stroke();
-      c.fillStyle="#fff"; c.font="800 "+(7.5*dpr)+"px Nunito Sans, sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(glyph,sx,sy+0.4*dpr); };
+      c.fillStyle="#fff"; c.font="800 "+(7.5*dpr*k)+"px Nunito Sans, sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(glyph,sx,sy+0.4*dpr); };
     for(let gx=x0;gx<x1;gx++) for(let gz=z0;gz<z1;gz++){
       if(hasGas(gx,gz)){ const t=gasTowPoint(gx,gz); icon(t.x,t.z,"#3f7d55","F"); }
       if(hasShop(gx,gz)){ const t=shopSpawn(gx,gz); icon(t.x,t.z,"#e0702a","M"); }
@@ -87,6 +88,7 @@
     for(const ev of roadEvents) icon(ev.x,ev.z,"#e0a030","!");
     for(let gx=x0;gx<x1;gx++) for(let gz=z0;gz<z1;gz++) if(isHome(gx,gz)){ const hs=homeSpot(gx,gz), mine=ownedHome===gx+","+gz; icon(hs.x,hs.z,mine?"#7a5bd1":"#9aa0ad",mine?"H":"$"); }
     for(const [,rec] of chunks) for(const f of rec.food) icon(f.cx,f.cz,"#d94f45",f.kind==="restaurant"?"R":"S");
+    if(job && job.stage==="pickup" && job.S) icon(job.S.x,job.S.z,BRAND.colors.primary,"★",1.6);   // the current pickup store: bigger, in the brand colour
     for(const n of npcs) if(n.police){ const [sx,sy]=toS(n.mesh.position.x,n.mesh.position.z), ch=n.state==="chase", fl=(performance.now()%500)<250;
       c.fillStyle=ch?(fl?"#d63a30":"#1f4fb8"):"#1f4fb8"; c.strokeStyle="#fff"; c.lineWidth=1.4*dpr; c.beginPath(); c.arc(sx,sy,4.4*dpr,0,Math.PI*2); c.fill(); c.stroke(); }
     c.fillStyle="#5a6079"; for(const n of npcs){ if(n.police) continue; const [sx,sy]=toS(n.mesh.position.x,n.mesh.position.z); c.fillRect(sx-1.6*dpr,sy-1.6*dpr,3.2*dpr,3.2*dpr); }
@@ -100,14 +102,15 @@
     c.strokeStyle="#b3b9c3"; c.lineWidth=9; c.lineCap="butt"; c.beginPath();   // every street the same: bold and plain
     for(let gx=x0;gx<=x1;gx++){ c.moveTo(gx*CHUNK,z0*CHUNK); c.lineTo(gx*CHUNK,z1*CHUNK); }
     for(let gz=z0;gz<=z1;gz++){ c.moveTo(x0*CHUNK,gz*CHUNK); c.lineTo(x1*CHUNK,gz*CHUNK); } c.stroke();
+    c.strokeStyle="#111"; c.lineWidth=2.2; c.setLineDash([]); c.strokeRect(-MAP_EDGE,-MAP_EDGE,2*MAP_EDGE,2*MAP_EDGE);   // the map's wall: a plain black line
     if(gps&&gps.route){ c.strokeStyle=BRAND.colors.accent; c.lineWidth=6; c.lineJoin="round"; c.beginPath(); gps.route.forEach((p,i)=>i?c.lineTo(p.x,p.z):c.moveTo(p.x,p.z)); c.stroke(); }
     c.setTransform(1,0,0,1,0,0);
     const toS=(x,z)=>{ const dx=x-pos.x, dz=z-pos.z; return [half+(dx*Rx+dz*Rz)*sc, half-(dx*Fx+dz*Fz)*sc]; };
     for(const n of npcs) if(n.police){ const [sx,sy]=toS(n.mesh.position.x,n.mesh.position.z), fl=n.state==="chase" && (performance.now()%500)<250;
       c.fillStyle=fl?"#d63a30":"#1f4fb8"; c.strokeStyle="#fff"; c.lineWidth=1.4*dpr; c.beginPath(); c.arc(sx,sy,4.6*dpr,0,Math.PI*2); c.fill(); c.stroke(); }
-    if(gps){ let [sx,sy]=toS(gps.t.x,gps.t.z); const r=7.5*dpr, lim=half-r-1.5*dpr, dx=sx-half, dy=sy-half, d=Math.hypot(dx,dy);
+    if(gps){ let [sx,sy]=toS(gps.t.x,gps.t.z); const r=(gps.kind==="job" && job && job.stage==="pickup"?10:7.5)*dpr, lim=half-r-1.5*dpr, dx=sx-half, dy=sy-half, d=Math.hypot(dx,dy);
       if(d>lim){ sx=half+dx/d*lim; sy=half+dy/d*lim; }   // off the map: pinned to the rim, pointing the way
-      const [col,gl]=MINI_GLYPH[gps.kind]||MINI_GLYPH.job;
+      const [col,gl]=gps.kind==="job" && job && job.stage==="pickup" ? [BRAND.colors.primary,"★"] : (MINI_GLYPH[gps.kind]||MINI_GLYPH.job);
       c.fillStyle=col; c.beginPath(); c.arc(sx,sy,r,0,Math.PI*2); c.fill(); c.strokeStyle="#fff"; c.lineWidth=1.8*dpr; c.stroke();
       c.fillStyle="#fff"; c.font="800 "+(8.5*dpr)+"px Nunito Sans, sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(gl,sx,sy+0.4*dpr); }
     gpsToggle.classList.toggle("on",!!gps);

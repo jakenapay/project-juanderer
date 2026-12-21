@@ -1,7 +1,7 @@
 # White-label motorcycle rider game
 
 ## Overview
-A 3D game in an endless procedural city, built with TypeScript, Vite and Three.js r128. The player is a motorcycle rider who delivers parcels and/or picks up passengers, keeps an eye on gas, hunger and the bike's health, and earns money.
+A 3D game in an endless procedural city, built with TypeScript, Vite and Three.js r128. The player is a motorcycle rider: a delivery starts on its own, you pick it up at the store (a beam of light marks it, and an arrow by your bike points the way), deliver it to the house, and score points: 100 per delivery plus a speed bonus by how much of the drop-off timer is left (half or more +100, a quarter or more +50, late scores 50 in total). Each round lasts 5 minutes (a small clock by the speedometer); then a results card shows the round's deliveries, points and best score. On the first visit there is no tutorial card: the first delivery is a guided one, with a banner saying what to do ("Go to {brand name} and pick up the food.", then "Now deliver it to the customer."), the clock paused and the bike kept within about 60 m of the way there. A banner button skips it; after the delivery a short note on scoring and a Start! button begin the real round. No fuel, hunger, damage, shops or police.
 
 Everything a client would rebrand comes from one file, `brand.json`: name, logo, colours of the rider, bike, delivery box, houses and UI, billboards with the client's ads, and which of the two services the game offers. The client's images sit next to it in `public/brand/`.
 
@@ -30,7 +30,6 @@ brand.json ──► tools/brand-config.ts ──► virtual:brand ──► src
 3. It hands the JSON to the game as the module `virtual:brand`, so the values are built into the JavaScript. No `brand.json` is uploaded with the game.
 4. `src/main.ts` puts the settings in `window.__BRAND_CONFIG__`, then starts the game.
 5. `src/game/00-brand.js` turns them into the frozen `BRAND` object: it fills in defaults, works out the derived colours, and sets the page title, favicon, loading screen and CSS colours. Every other part of the game reads `BRAND`.
-6. `tools/game-parts.ts` also reads `gameplay.cheats`: with `false`, the cheat codes aren't in the build at all.
 
 In dev, saving `brand.json` reloads the page.
 
@@ -105,7 +104,7 @@ Put the logo and ad images in `public/brand/`. In `brand.json`, a path starting 
     "logo": "/brand/logo.svg",
     "credit": { "name": "", "url": "" }
   },
-  "gameplay": { "service": "delivery", "cheats": false },
+  "gameplay": { "service": "delivery" },
   "theme": {
     "primary": "#ff6600",
     "secondary": "#12355b"
@@ -125,7 +124,7 @@ A colour left out, or set to `""`, is worked out from the primary and secondary 
 
 **Rules for writing values (JSON with comments):**
 - **Text and colours go in double quotes:** `"#ff6600"`.
-- **Numbers and `true`/`false` go without quotes:** `"density": 0.35`, `"cheats": false`. A build stops on `"0.35"` or `"false"`.
+- **Numbers go without quotes:** `"density": 0.35`. A build stops on `"0.35"`.
 - **No comma after the last item** in a list or object. That's the most common JSON mistake.
 - **Comments are allowed:** `// to the end of the line` or `/* across lines */`. They're for people only; the build removes them. A `//` inside quotes, as in `"https://..."`, is part of the text, not a comment.
 - `#`, `$` and `&` need no escaping. A `"` inside text is written `\"`.
@@ -144,7 +143,7 @@ The page reloads when you save `brand.json`. Check the terminal for `Fix these s
 - [ ] The rider, bike and delivery box are in the client's colours.
 - [ ] The menu button and gauges look right, and the logo is readable in the menu, where it's small (34 × 34 px).
 - [ ] Billboards show the client's ads. Ride around to find them, or temporarily set `billboards.density` to `1`.
-- [ ] Press J: only the right kind of jobs are offered.
+- [ ] The delivery chip at the top shows only the right kind of jobs.
 
 #### Step 5: Build it and commit
 ```bash
@@ -185,13 +184,12 @@ Keep in mind that the more a client's repo differs from the template, the harder
 | Setting | Default | What it does |
 |---|---|---|
 | `brand.id` | `"rider"` | Keeps this brand's saves and settings separate in the browser (`wl_<id>_save_v1`). Lowercase letters, digits, `-`, `_`. Up to 40 characters. **Changing it starts players on a fresh save.** |
-| `brand.name` | `"City Rider"` | Page title, loading screen, tutorial, menu, box label, text billboards. Up to 40 characters. |
-| `brand.tagline` | `"Keep the city moving"` | Loading screen, menu, tutorial, brand-name billboard. Up to 70 characters. |
+| `brand.name` | `"City Rider"` | Page title, loading screen, tutorial banner, menu, box label, text billboards. Up to 40 characters. |
+| `brand.tagline` | `"Keep the city moving"` | Loading screen, menu, brand-name billboard. Up to 70 characters. |
 | `brand.logo` | none | Image path under `public/` or an `https://` URL. Loading screen (up to 220 px wide), menu (34 × 34 px) and browser tab icon. Without one, the tab icon is a letter badge in the primary colour. |
 | `brand.credit.name` | none | "Made by" row in the menu. No name means no row. |
 | `brand.credit.url` | none | Optional `https://` link for that row. It needs a credit name. |
-| `gameplay.service` | `"both"` | `"delivery"`, `"passenger"` or `"both"`. Which jobs are offered, in the J panel and AFK cruise alike. |
-| `gameplay.cheats` | `false` | `true` adds the typed codes `paldo` (+$1,000) and `omsim` (full fuel, hunger, health). Off, the codes aren't in the build at all. Leave it off for clients. |
+| `gameplay.service` | `"both"` | `"delivery"`, `"passenger"` or `"both"`. Which jobs are offered. |
 | `theme.primary` | `"#f6c900"` (NuWorks yellow) | Loading screen background, text billboards, tab icon, source of the derived colours. |
 | `theme.secondary` | `"#0a0a0a"` (NuWorks black) | Billboard frames and bands, box trim, source of the derived colours. |
 | `theme.accent` | primary | HUD and menus. Text on it picks white or near-black for itself; as text on the light panels it is darkened until readable, and gauges use that darker shade if the accent is very pale. |
@@ -201,6 +199,7 @@ Keep in mind that the more a client's repo differs from the template, the harder
 | `theme.box` | secondary | The delivery box on the rear rack. |
 | `theme.houseWall` | pale tint of primary | Walls of the themed houses. |
 | `theme.houseRoof` | secondary tinted with primary | Roofs of the themed houses and of the garage of a home for sale. |
+| `theme.rider` | `"person"` | Who rides the bike: `"person"`, or `"bee"` for an original cartoon bee courier in the brand's helmet and a vest in the shirt colour. |
 | `theme.houseShare` | `0.5` | Share of the houses that are themed, `0` to `1`. The rest keep assorted colours; `1` paints them all. |
 | `billboards.ads` | a brand-name ad and "Your ad here" | The ads, see below. An empty list `[]` means the brand-name ad alone. |
 | `billboards.density` | `0.35` | Share of city blocks that try to place a billboard, `0` to `1`. `0` = none at all. |
@@ -237,14 +236,14 @@ An unknown name shows the default. A "Skin: Default → Jollibee" button at the 
 
 Skins are checked like `brand.json`: a build stops on a mistake, `npm run dev` warns. Saving a file under `brands/` reloads the page.
 
-Every skin is built into the same JavaScript, so anyone can read all of them. If any skin has `"cheats": true`, the cheat codes are in the build; each skin's own `cheats` setting still decides whether they work. Turn cheats off in every skin before hosting a build publicly.
+Every skin is built into the same JavaScript, so anyone can read all of them.
 
 ### What `brand.json` can't change
 These are in the game's code, so changing them is an add-on in that client's repo:
-- Gameplay rules, including police chases and crashes
+- Gameplay rules (auto deliveries, points)
 - Menu and tutorial wording, apart from the brand's name and tagline
 - The Metro Manila jeepney signs and Filipino passenger names
-- The `$` currency and km/h
+- Points and km/h
 
 The loading screen always shows `brand.name` under the logo, so a logo that includes the name shows it twice.
 

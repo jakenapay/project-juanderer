@@ -20,8 +20,7 @@
       const leaves=mesh(new THREE.IcosahedronGeometry(1.5,0),pick(LEAF),true); leaves.position.set(-3.0,1.0,0.3); g.add(leaves);
       for(const lx of [-1.6,0,1.4]){ const wx=sp.x-rX*lx, wz=sp.z-rZ*lx; ev.pts.push({x:wx,z:wz}); }
       evObs(ev,"o",{x:sp.x-rX*0.4,z:sp.z-rZ*0.4,c:Math.cos(h),s:Math.sin(h),hx:2.4,hz:0.5}); }
-    roadEvents.push(ev);
-    if(radio.on) toast(STATIONS[radio.st].name+" traffic: "+(type==="breakdown"?"a broken-down car":type==="works"?"roadworks":"a fallen tree")+" ahead — "+fmtD(Math.hypot(sp.x-pos.x,sp.z-pos.z))); }
+    roadEvents.push(ev); }
   function removeEvent(i){ const ev=roadEvents[i]; scene.remove(ev.mesh); for(const o of ev.obs){ const k=o.arr.indexOf(o.item); if(k>=0) o.arr.splice(k,1); } roadEvents.splice(i,1); }
   function fixFlat(){ flat=false; if(flatWheel){ flatWheel.pivot.position.y=flatWheel.y0; for(const m of (flatWheel.extra||[])){ flatWheel.pivot.remove(m); m.geometry.dispose(); } flatWheel=null; } }
   let flatDist=0, flatPh=0; function flatThump(){ if(!snd.ctx) return; const C=snd.ctx, t=C.currentTime, o=C.createOscillator(), g=C.createGain(); o.frequency.setValueAtTime(95,t); o.frequency.exponentialRampToValueAtTime(48,t+0.09); g.gain.setValueAtTime(0.09,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.12); o.connect(g); g.connect(snd.master); o.start(t); o.stop(t+0.14); }
@@ -31,12 +30,5 @@
     const blink=(performance.now()%700)<350;
     for(let i=roadEvents.length-1;i>=0;i--){ const ev=roadEvents[i]; ev.t+=dt; if(ev.sigs) for(const l of ev.sigs) l.visible=blink;
       if(ev.t>300 || Math.hypot(ev.x-pos.x,ev.z-pos.z)>240) removeEvent(i); }
-    // flat tyres: rare, only while driving
-    flatChk+=dt; if(flatChk>=1){ flatChk=0; if(!flat && Math.abs(speed)>8 && !ap.active && Math.random()<1/700){ flat=true; flatSide=Math.random()<0.5?1:-1;
-        flatWheel=wheels.find(w=>w.front && (Math.sign(w.pivot.position.x)===flatSide || currentCar==="moto"))||null;
-        if(flatWheel){ const r=flatWheel.pivot.position.y; flatWheel.y0=r; flatWheel.pivot.position.y=r*0.74;
-          const bulge=new THREE.Mesh(new THREE.SphereGeometry(1,18,10),darkMat); bulge.scale.set(r*0.56,r*0.3,r*0.92); bulge.position.y=-r*0.58; bulge.castShadow=true; flatWheel.pivot.add(bulge);
-          const flap=new THREE.Mesh(new THREE.BoxGeometry(r*0.05,r*0.55,r*0.4),darkMat); flap.position.set(Math.sign(flatWheel.pivot.position.x)*r*0.5,-r*0.25,-r*0.55); flap.rotation.x=0.6; flatWheel.pivot.add(flap);
-          flatWheel.extra=[bulge,flap]; }
-        toast("Flat tyre! The bike pulls to the "+(flatSide>0?"left":"right")+" — fix it at a mechanic"); } } }
-
+    // AI-CONTEXT(simplified): no flat tyres, the bike never gets damaged
+  }

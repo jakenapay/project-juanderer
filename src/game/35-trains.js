@@ -36,8 +36,8 @@
   function bell(){ if(!snd.ctx) return; const C=snd.ctx, t=C.currentTime, o=C.createOscillator(), g=C.createGain(); o.type="sine"; o.frequency.value=1380; g.gain.setValueAtTime(0.06,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.35); o.connect(g); g.connect(snd.master); o.start(t); o.stop(t+0.4); }
   function updateTrains(dt){
     if(!train){ trainCool-=dt; if(trainCool<=0){ trainCool=8;
-        const k0=Math.round(pos.z/CHUNK); for(let k=k0-5;k<=k0+5;k++){ if(!isRailRow(k)) continue; const zr=k*CHUNK+20; if(Math.abs(zr-pos.z)>190) continue;
-          const dir=Math.random()<0.5?1:-1, cars=4+(Math.random()*3|0); train={zr,dir,x:pos.x-dir*260,speed:17+Math.random()*5,len:cars*10.6,g:trainModel(cars),honk:false}; train.g.rotation.y=dir>0?0:Math.PI; trainHorn(); trainCool=30+Math.random()*50; break; } } }
+        const k0=Math.round(pos.z/CHUNK); for(let k=k0-5;k<=k0+5;k++){ if(!isRailRow(k)) continue; const zr=k*CHUNK+20; if(Math.abs(zr-pos.z)>190 || Math.abs(zr)>MAP_EDGE-4) continue;
+          const dir=Math.random()<0.5?1:-1, cars=4+(Math.random()*3|0); train={zr,dir,x:pos.x-dir*260,speed:17+Math.random()*5,len:cars*10.6,g:trainModel(cars),honk:false}; train.g.rotation.y=dir>0?0:Math.PI; clipAtWall(train.g); trainHorn(); trainCool=30+Math.random()*50; break; } } }
     else { train.x+=train.dir*train.speed*dt; train.g.position.set(train.x,0,train.zr);
       if(!train.honk && Math.abs(train.x-pos.x)<95 && (pos.x-train.x)*train.dir>0){ train.honk=true; trainHorn(); }
       if((train.x-pos.x)*train.dir>260+train.len){ scene.remove(train.g); train.g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); train=null; } }
@@ -49,5 +49,5 @@
     bellT-=dt; if(ringing && bellT<=0){ bell(); bellT=0.5; }
     // getting hit by a train
     if(train && Math.abs(pos.z-train.zr)<1.55+CAR_HW){ const tl=train.x-train.dir*train.len, lo=Math.min(train.x,tl)-CAR_HL, hi=Math.max(train.x,tl)+CAR_HL;
-      if(pos.x>lo && pos.x<hi){ pos.z = train.zr + (pos.z>=train.zr?1:-1)*(1.6+CAR_HW+0.3); speed=-speed*0.3; vLat=0; if(dmgCool<=0){ damage(0.35); dmgCool=1.5; toast("Hit by the train!"); } } } }
+      if(pos.x>lo && pos.x<hi){ pos.z = train.zr + (pos.z>=train.zr?1:-1)*(1.6+CAR_HW+0.3); speed=-speed*0.3; vLat=0; if(dmgCool<=0){ dmgCool=1.5; toast("Watch out for the train!"); } } } }   // pushed back, no damage (simplified game)
 

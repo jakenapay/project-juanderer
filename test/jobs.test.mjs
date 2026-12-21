@@ -1,5 +1,6 @@
-// The service mode: the J panel (with 1/2/3) and AFK cruise only ever offer the brand's job types, in all three modes,
+// Jobs: a new job starts on its own (only the brand's job types), the top chip shows it,
 // and what you're carrying shows on the bike: the passenger behind you, the brand's box in delivery.
+// A delivery runs auto job → pick up at the store (with its big sign) → deliver → points → the next one starts.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { launch, serve, openGame, baseSave, BRAND_ID } from "./helpers.mjs";
@@ -9,101 +10,79 @@ before(async () => { browser = await launch(); });
 after(async () => { await browser?.close(); });
 
 const MODES = [
-  { mode: "default", service: "both", allowed: ["taxi", "parcel"], words: ["Passenger", "Parcel"] },
+  { mode: "default", service: "delivery", allowed: ["parcel"], words: ["Parcel"] },
   { mode: "sample-parcel", service: "delivery", allowed: ["parcel"], words: ["Parcel"] },
   { mode: "sample-ride", service: "passenger", allowed: ["taxi"], words: ["Passenger"] },
 ];
 
 for (const { mode, service, allowed, words } of MODES) {
-  test(`${service}: J panel offers and 1/2/3`, { timeout: 150000 }, async () => {
+  test(`${mode}: a job starts on its own, and the top chip shows it`, { timeout: 150000 }, async () => {
     const s = await serve(mode);
     try {
-      const { page, errors, snap } = await openGame(browser, s.url, { id: BRAND_ID[mode] });
+      const { page, errors, snap, until } = await openGame(browser, s.url, { id: BRAND_ID[mode] });
       assert.equal((await snap()).brand.service, service);
-      const cards = () => page.$$eval("#jobsMenu .job b", els => els.map(e => e.textContent));
-      await page.keyboard.press("KeyJ"); await page.waitForTimeout(300);
-      for (let round = 0; round < 8; round++) {                                 // many rounds of offers: random, so look more than once
-        const types = (await snap()).offers, labels = await cards();
-        assert.ok(types.length >= 1 && types.length <= 3, "offers: " + types);
-        assert.ok(types.every(t => allowed.includes(t)), "offered " + types);
-        assert.equal(labels.length, types.length, "a card for each offer, no teasers for removed jobs");
-        assert.ok(labels.every(l => words.some(w => l.startsWith(w))), labels.join());
-        if (service === "both") assert.deepEqual([...new Set(types)].sort(), ["parcel", "taxi"], "both kinds on the board");
-        await page.click("#jobsMenu .menu-back:last-child"); await page.waitForTimeout(80);
-      }
-      // nothing about removed vehicles or jobs anywhere in the panel
-      assert.ok(!/jeepney|garbage|taho|ice cream|school|cargo|dealership|paint/i.test(await page.textContent("#jobsMenu")));
-      // each number key takes the offer in that slot
-      for (const n of [1, 2, 3]) {
-        const offered = (await snap()).offers;
-        await page.keyboard.press("Digit" + n); await page.waitForTimeout(250);
-        const v = await snap();
-        assert.ok(v.job, "key " + n + " started a job");
-        assert.equal(v.job.type, offered[n - 1]);
-        assert.ok(!(await page.isHidden("#jobChip")) || n, "chip");
-        await page.keyboard.press("KeyJ"); await page.waitForTimeout(150);
-        await page.click("#jobsMenu .danger"); await page.waitForTimeout(120);    // cancel: the panel shows fresh offers
-        assert.equal((await snap()).job, null);
-      }
-      await page.close();
-      assert.deepEqual(errors, []);
-    } finally { await s.close(); }
-  });
-
-  test(`${service}: AFK cruise only takes allowed jobs and sees them through`, { timeout: 420000 }, async () => {
-    const s = await serve(mode);
-    try {
-      const { page, errors, snap, until } = await openGame(browser, s.url, { id: BRAND_ID[mode], save: baseSave({ money: 5000 }) });
-      await page.keyboard.press("KeyK");
-      await until(() => window.__snap().cruise, null, 20000);
-      await until(() => !!window.__snap().job, null, 90000);
+      await until(() => !!window.__snap().job, null, 60000);
       const v = await snap();
-      assert.ok(allowed.includes(v.job.type), "AFK took " + v.job.type);
-      assert.ok(v.offers.every(t => allowed.includes(t)), "AFK saw " + v.offers);
-      if (service === "delivery") assert.ok(v.box, "the delivery box is on the bike");
-      if (v.job.type === "parcel" && v.job.stage === "pickup") assert.equal(v.job.marker, "parcel", "the order waits at the restaurant");
-      if (service === "passenger") assert.ok(!v.box, "no box on a passenger-only bike");
-      // on to the pickup: the passenger is seated behind you / the box rides along
-      await until(() => { const j = window.__snap().job; return j && j.stage === "drop"; }, null, 300000);
-      const w = await snap();
-      assert.ok(allowed.includes(w.job.type));
-      if (w.job.type === "taxi") { assert.ok(w.pillion, "the passenger is seated on the bike"); assert.ok(!w.box, "no box under the passenger"); }
-      else { assert.ok(w.box, "the box is on the bike"); assert.ok(!w.pillion); assert.equal(w.job.marker, "person", "someone waits at the house to receive it"); }
+      assert.ok(allowed.includes(v.job.type), "auto job: " + v.job.type);
+      assert.equal(v.job.stage, "pickup");
+      assert.equal(v.box, v.job.type === "parcel", "the box rides along only for a parcel job");
+      assert.ok(words.some(w => v.job.label.startsWith(w)), v.job.label);
+      assert.equal(await page.$("#jobsMenu"), null, "no jobs panel: the job chip guides you");
+      const chip = await page.textContent("#jobChip");
+      assert.ok(!/jeepney|garbage|taho|ice cream|school|cargo|dealership|paint|\$/i.test(chip), chip);
+      // the old 1/2/3 keys do nothing
+      for (const n of [1, 2, 3]) await page.keyboard.press("Digit" + n);
+      await page.waitForTimeout(200);
+      assert.equal((await snap()).job.label, v.job.label, "the job didn't change");
       await page.close();
       assert.deepEqual(errors, []);
     } finally { await s.close(); }
   });
 }
 
-test("both: the box comes on for a parcel job and goes when a passenger job starts", { timeout: 120000 }, async () => {
-  const s = await serve();
+// the whole loop, with the test harness's goTo placing the bike at each end
+test("delivery: auto job → store beam + arrow → pick up → deliver → points → next job", { timeout: 180000 }, async () => {
+  const s = await serve("sample-parcel");
   try {
-    const { page, errors, snap } = await openGame(browser, s.url);
-    assert.equal((await snap()).box, false, "no box when idle");
-    const take = async kind => {
-      await page.keyboard.press("KeyJ"); await page.waitForTimeout(250);
-      const i = (await snap()).offers.indexOf(kind); assert.ok(i >= 0, "a " + kind + " offer");
-      await page.keyboard.press("Digit" + (i + 1)); await page.waitForTimeout(600);
-    };
-    await take("parcel");
-    assert.equal((await snap()).box, true, "box on for the parcel job");
-    await page.keyboard.press("KeyJ"); await page.waitForTimeout(200); await page.click("#jobsMenu .danger"); await page.waitForTimeout(600);
-    assert.equal((await snap()).box, false, "box off after cancelling");
-    await page.keyboard.press("KeyJ"); await page.waitForTimeout(100);
-    await take("taxi");
-    assert.equal((await snap()).box, false, "no box for a passenger job");
-    await page.close();
-    assert.deepEqual(errors, []);
+    const { page, errors, snap, until } = await openGame(browser, s.url, { id: BRAND_ID["sample-parcel"], save: baseSave() });
+    const goTo = T => page.evaluate(({ x, z }) => window.__goTo(x, z), T);
+    await until(() => { const v = window.__snap(); return v.job && v.store; }, null, 60000);
+    const a = await snap();
+    assert.equal(a.points, 0);
+    assert.ok(a.job.S, "the job knows its store");
+    assert.deepEqual([a.store.x, a.store.z], [a.job.S.x, a.job.S.z], "the beam stands on the store");
+    const aim = (v, T) => { const d = Math.atan2(T.x - v.px, T.z - v.pz) - v.arrow.yaw; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); };
+    assert.ok(a.arrow, "a guide arrow by the rider");
+    assert.ok(Math.hypot(a.arrow.x - a.px, a.arrow.z - a.pz) < 6.5, "the arrow stays next to the bike");
+    assert.ok(aim(a, a.job.P) < 0.1, "and points at the pickup spot in front of the store");
+    assert.match(await page.textContent("#jobChip"), /pts/);
+    await goTo(a.job.P);
+    await until(() => window.__snap().job?.stage === "drop", null, 20000);
+    assert.equal((await snap()).store, null, "the beam goes once the order is picked up");
+    const c = await snap(); assert.ok(!c.arrow || aim(c, c.job.D) < 0.1, "then the arrow points at the house");
+    // every toast shown, so the delivery's one can be read even after the next job's toast replaces it
+    await page.evaluate(() => { window.__toasts = []; new MutationObserver(() => { const t = document.body.innerText.match(/\+\d+ pts · [^\n]*/); if (t) window.__toasts.push(t[0]); }).observe(document.body, { childList: true, subtree: true, characterData: true }); });
+    await goTo(c.job.D);
+    await until(() => !window.__snap().job, null, 20000);
+    const b = await snap();
+    const LABEL = { 200: "Super fast!", 150: "Fast", 100: "On time", 50: "Late" };
+    assert.ok(b.points in LABEL, "points come from the fixed table: " + b.points);
+    const toasts = await page.evaluate(() => window.__toasts);
+    assert.ok(toasts.some(t => t.startsWith("+" + b.points + " pts · " + LABEL[b.points] + " · ")), "the toast names the tier: " + JSON.stringify(toasts));
+    assert.equal(b.jobsDone, 1);
+    assert.equal(await page.textContent("#cash"), Math.round(b.points).toLocaleString() + " pts");
+    await until(() => !!window.__snap().job, null, 30000);
+    assert.equal((await snap()).job.stage, "pickup", "the next delivery started on its own");
+    await page.close(); assert.deepEqual(errors, []);
   } finally { await s.close(); }
 });
 
-// a delivery runs from a restaurant to a house: start one, then look around each end of it
+// a delivery runs from a restaurant to a house: let one start, then look around each end of it
 test("delivery: picked up at a restaurant, dropped off at a house", { timeout: 240000 }, async () => {
   const s = await serve("sample-parcel"), id = BRAND_ID["sample-parcel"];
   try {
-    const { page, errors, snap } = await openGame(browser, s.url, { id, save: baseSave() });
-    await page.keyboard.press("KeyJ"); await page.waitForTimeout(300);
-    await page.keyboard.press("Digit1"); await page.waitForTimeout(300);
+    const { page, errors, snap, until } = await openGame(browser, s.url, { id, save: baseSave() });
+    await until(() => !!window.__snap().job, null, 60000);
     const { job } = await snap();
     assert.ok(job && job.type === "parcel" && job.stage === "pickup", JSON.stringify(job));
     assert.equal(job.marker, "parcel");

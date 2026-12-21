@@ -5,8 +5,8 @@
     const warn=(k,v,why)=>console.warn("[brand] "+k+": "+JSON.stringify(v)+" "+why);   // k is the setting's place in brand.json: theme.houseWall
     const isObj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v), missing=v=>v===undefined||v===null;
     // the settings are nested ({theme:{primary}}); E holds the same settings by full name (E["theme.primary"]). A misspelled key would otherwise do nothing, silently
-    const SECTIONS={brand:["id","name","tagline","logo","credit"],gameplay:["service","cheats"],
-      theme:["primary","secondary","accent","shirt","helmet","bike","box","houseWall","houseRoof","houseShare"],billboards:["density","ads"]}, E={};
+    const SECTIONS={brand:["id","name","tagline","logo","credit"],gameplay:["service"],
+      theme:["primary","secondary","accent","shirt","helmet","bike","box","houseWall","houseRoof","houseShare","rider"],billboards:["density","ads"]}, E={};
     if(missing(C)) C={}; if(!isObj(C)){ warn("settings",C,"is not an object {...}, using the defaults"); C={}; }
     for(const s of Object.keys(C)){ if(!Object.prototype.hasOwnProperty.call(SECTIONS,s)){ warn(s,C[s],"is not a setting, ignoring it (check the spelling)"); continue; }
       if(!isObj(C[s])){ warn(s,C[s],"should be an object {...}, ignoring it"); continue; }
@@ -39,8 +39,9 @@
 
     const MODES={delivery:["parcel"],passenger:["taxi"],both:["taxi","parcel"]}; let service=txt("gameplay.service","both",20).toLowerCase();
     if(!Object.prototype.hasOwnProperty.call(MODES,service)){ warn("gameplay.service",E["gameplay.service"],'is not delivery, passenger or both, using "both"'); service="both"; }
-    let cheats=false; { const c=E["gameplay.cheats"]; if(c===true) cheats=true; else if(!missing(c)&&c!==false) warn("gameplay.cheats",c,"is not true or false, leaving the cheats off"); }
 
+    const RIDERS=["person","bee"]; let rider=txt("theme.rider","person",20).toLowerCase();   // who rides the bike: a person, or an original cartoon bee courier
+    if(!RIDERS.includes(rider)){ warn("theme.rider",E["theme.rider"],'is not "person" or "bee", using "person"'); rider="person"; }
     const primary=color("theme.primary","#f6c900"), secondary=color("theme.secondary","#0a0a0a"), accent=color("theme.accent",primary);
     const colors={primary,secondary,accent, shirt:color("theme.shirt",primary), helmet:color("theme.helmet",secondary), bike:color("theme.bike",primary), box:color("theme.box",secondary),
       houseWall:color("theme.houseWall",mix(primary,"#f4efe6",0.68)), houseRoof:color("theme.houseRoof",mix(secondary,primary,0.25)),
@@ -59,7 +60,7 @@
     if(!ads.length){ ads.push(Object.freeze({kind:"text",title:name,sub:tagline})); if(missing(rawAds)) ads.push(Object.freeze({kind:"text",title:"Your ad here",sub:"This space is for rent"})); }
 
     return Object.freeze({id,name,tagline,logo:logo?local(logo):"",credit:credit&&Object.freeze(credit),service,jobTypes:Object.freeze(MODES[service].slice()),colors:Object.freeze(colors),
-      houseShare:num("theme.houseShare",0.5,0,1),ads:Object.freeze(ads),billboardDensity:num("billboards.density",0.35,0,1),cheats,
+      houseShare:num("theme.houseShare",0.5,0,1),rider,ads:Object.freeze(ads),billboardDensity:num("billboards.density",0.35,0,1),
       storage:"wl_"+id+"_"}); }
   const BRAND=parseBrand(window.__BRAND_CONFIG__,import.meta.env.BASE_URL);
   const BK=k=>BRAND.storage+k, SAVE_KEY=BK("save_v1");   // everything in localStorage is namespaced, so two brands on one domain keep separate saves

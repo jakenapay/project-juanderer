@@ -11,7 +11,7 @@
       for(const [px,pz,sAl] of pts){ if(sAl-myHL>=best) break;
         const rx=px-x, rz=pz-z, al=Math.max(-hl,Math.min(hl,rx*fx+rz*fz)), dx=rx-fx*al, dz=rz-fz*al;   // distance to the other car's centreline
         if(dx*dx+dz*dz<1.7*1.7){ best=Math.max(0,sAl-myHL-0.6); n.blocker=who; break; } } };
-    if(!n.isPlayer) test(pos.x,pos.z,heading,CAR_HL,"player");
+    test(pos.x,pos.z,heading,CAR_HL,"player");
     for(const o of npcs){ if(o===n || (n.ghostT>0)) continue; if(o.state==="parked") continue;
       if(o.state==="turn" && o.cx===undefined && o.p1 && o.tpar>n.tpar+0.05 && Math.hypot(o.p1[0]-n.p1[0],o.p1[1]-n.p1[1])<30) { /* it's further round: it may block us */ }
       else if(o.state==="turn" && o.tpar<n.tpar-0.05 && Math.hypot(o.mesh.position.x-n.mesh.position.x,o.mesh.position.z-n.mesh.position.z)<14) continue;   // we're further round → it waits for us
@@ -25,7 +25,7 @@
       ln=(pl==="left" && isAve(ax,line))?1:0; }                                   // (code "left" = the driver's right → kerb lane)
     const c=ax==="z"?Zc:Xc, cw=ax==="z"?hwRow(Zc):hwCol(Xc), edge=c+dir*(cw+0.3), lc=laneCoord(ax,line,dir,ln), need=(n.hl||2.1)*2+2.5;
     const blocks=(x,z,v,hl)=>{ const lat=ax==="z"?x:z, al=ax==="z"?z:x, d=dir*(al-edge); return Math.abs(lat-lc)<1.5 && d>-1.5 && d-hl<need && v<2.5; };
-    if(!n.isPlayer && blocks(pos.x,pos.z,Math.abs(speed),CAR_HL)) return false;
+    if(blocks(pos.x,pos.z,Math.abs(speed),CAR_HL)) return false;
     for(const o of npcs){ if(o===n) continue; const q=o.mesh.position; if(blocks(q.x,q.z,o.vel||0,o.hl||2.1)) return false; }
     return true; }
   function distToJunction(o,Xc,Zc){ // how far a driving car is from junction (Xc,Zc) along its road, or null if not headed there

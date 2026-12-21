@@ -93,9 +93,10 @@ function colourErrors(get: Get): string[] {
 
 function gameplayErrors(get: Get): string[] {
   const errors: string[] = [];
-  const service = get("gameplay.service"), cheats = get("gameplay.cheats");
+  const rider = get("theme.rider");
+  if (rider !== undefined && (typeof rider !== "string" || !["person", "bee"].includes(rider.trim().toLowerCase()))) errors.push('theme.rider should be "person" or "bee"');
+  const service = get("gameplay.service");
   if (service !== undefined && (typeof service !== "string" || !["delivery", "passenger", "both"].includes(service.trim().toLowerCase()))) errors.push("gameplay.service should be delivery, passenger or both");
-  if (cheats !== undefined && typeof cheats !== "boolean") errors.push("gameplay.cheats should be true or false, without quotes");
   for (const key of ["theme.houseShare", "billboards.density"]) {
     const v = get(key);
     if (v !== undefined && (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 1)) errors.push(`${key} should be a number from 0 to 1, without quotes`);
@@ -188,8 +189,6 @@ export function legacyEnvErrors(...sources: Record<string, unknown>[]): string[]
   return [...names].map(n => `${n} is set in a .env file or your terminal, but settings now live in brand.json. Move the value there and remove ${n}`);
 }
 
-export const cheatsOn = (settings: unknown): boolean => isObject(settings) && isObject(settings.gameplay) && settings.gameplay.cheats === true;
-
 // the code of `virtual:brand`. A file that can't be read gives the default brand and says why in the console, so dev keeps running
 function brandModule({ settings, errors }: BrandFile): string {
   if (errors.length) return `console.warn(${JSON.stringify("[brand] " + errors[0] + ". Using the default brand")});\nexport default undefined;\n`;
@@ -224,7 +223,7 @@ export function brandConfig(options: BrandConfigOptions = {}): Plugin {
       this.addWatchFile(file);
       return brandModule(readBrandFile(file));
     },
-    // brand.json reaches the whole game (and decides whether the cheats part is in it), so a change reloads everything
+    // brand.json reaches the whole game, so a change reloads everything
     handleHotUpdate({ file: changed, server }) {
       if (path.resolve(changed) !== file) return;
       const errors = check(false, server.config.env);

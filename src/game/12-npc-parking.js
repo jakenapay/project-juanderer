@@ -1,7 +1,7 @@
-  // ---- NPCs that stop: pick a free bay nearby, plan a real manoeuvre into it (same planner as auto-park),
+  // ---- NPCs that stop: pick a free bay nearby, plan a real manoeuvre into it,
   //      stay a while, then back/pull out and rejoin the traffic in the correct lane ----
   const NPC_PARK_MAX=4; let npcPlanCool=0;
-  function bayTaken(s,n){ if(s.occ||s.npc) return true; if((ap.active&&ap.slot===s)||(chooser&&chooser.slot===s)) return true;
+  function bayTaken(s,n){ if(s.occ||s.npc) return true;
     if(Math.hypot(s.x-pos.x,s.z-pos.z)<4.5) return true;
     for(const o of npcs) if(o!==n && Math.hypot(o.mesh.position.x-s.x,o.mesh.position.z-s.z)<4) return true; return false; }
   function npcPlanIn(start,slot){
@@ -43,7 +43,6 @@
     const rev=dirNow<0 && n.vel>0.05;
     for(const r of n.rev) r.visible=rev; for(const br of n.brake) br.visible = n.vel<0.5 || tgt<n.vel-0.05;
     if(n.fs>=cum[cum.length-1]-0.03){
-      if(n.isPlayer){ cruisePathDone(n); return; }
       if(n.state==="park"){ const s=n.parkSlot; setPose(n,s.x,s.z,P[P.length-1].h); n.vel=0; n.state="parked"; n.parkT=25+Math.random()*45; n.exitTry=0;
         const k=Math.floor(s.x/CHUNK)+","+Math.floor(s.z/CHUNK), rec=chunks.get(k); n.parkOb={x:s.x,z:s.z,c:Math.cos(n.yaw),s:Math.sin(n.yaw),hx:1.05,hz:2.05};
         if(rec){ rec.obbs.push(n.parkOb); n.parkRec=rec; } }
@@ -58,7 +57,7 @@
     n.parkT=3+(++n.exitTry)*2; }                                                    // boxed in — try again shortly
   function npcPlanOut(n){
     const s=n.parkSlot, st={x:n.lx,z:n.lz,h:n.yaw}, bx=Math.floor(s.x/CHUNK), bz=Math.floor(s.z/CHUNK), goals=[];
-    for(const [axis,line] of [["z",bx*CHUNK],["z",(bx+1)*CHUNK],["x",bz*CHUNK],["x",(bz+1)*CHUNK]]) for(const dir of [1,-1]) for(const off of (n.isPlayer&&CAR_HL>3?[5,9,13,17]:[5,9,13])){
+    for(const [axis,line] of [["z",bx*CHUNK],["z",(bx+1)*CHUNK],["x",bz*CHUNK],["x",(bz+1)*CHUNK]]) for(const dir of [1,-1]) for(const off of [5,9,13]){
       const along=(axis==="z"?s.z:s.x)+dir*off, m=((along%CHUNK)+CHUNK)%CHUNK; if(m<9||m>31) continue;
       const p=lanePose(axis,line,dir,along); goals.push({p,goal:{axis,line,dir,mov:along},d:Math.hypot(p.x-s.x,p.z-s.z)}); }
     goals.sort((a,b)=>a.d-b.d);

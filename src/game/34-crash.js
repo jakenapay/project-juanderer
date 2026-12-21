@@ -106,8 +106,6 @@
   // ---- your car: apply a crash result ----
   function crashPlayer(r){
     if(!r || !isFinite(r.dvx+r.dvz+r.spin+r.closing)) return;
-    if(cruise.on){ crash.shake=Math.min(1,crash.shake+r.closing*0.03); return; }   // AFK cruise keeps driving; just a shudder
-    if(ap.active) cancelAll("Auto-park cancelled · crash");
     const fx=Math.sin(heading), fz=Math.cos(heading), gx=-Math.cos(heading), gz=Math.sin(heading);
     speed=speed*0.5+(r.dvx*fx+r.dvz*fz); vLat=vLat*0.4+(r.dvx*gx+r.dvz*gz)*0.8;
     crash.spin=clamp(crash.spin+r.spin,-3.5,3.5);

@@ -160,7 +160,7 @@
     for(const b of n.brake) b.visible=n.vel<0.5&&n.vel>=0; for(const r of n.rev) r.visible=n.vel<0;
     if(n.siren){ const t=snd.ctx.currentTime; n.siren.o.frequency.setTargetAtTime(650+550*(0.5+0.5*Math.sin(performance.now()*0.0042)),t,0.05);
       n.siren.g.gain.setTargetAtTime(n.state==="chase"?Math.max(0,0.06-dP*0.0005):0,t,0.1); } }
-  function checkRules(dt){ if(!settings.fines || ap.active || towing || cruise.on) { prevJD=null; return; }
+  function checkRules(dt){ if(!settings.fines || towing) { prevJD=null; return; }
     speedCool=Math.max(0,speedCool-dt); fineCool=Math.max(0,fineCool-dt);
     const onHw=isHighwayCol(Math.round(pos.x/CHUNK)) && Math.abs(pos.x-Math.round(pos.x/CHUNK)*CHUNK)<3.6, lim=onHw?100/3.6:SPEED_LIMIT;
     if(Math.abs(speed)>lim+2.8 && pos.y<0.4){ overT+=dt; if(overT>2.5 && speedCool<=0){ fine(30,"Speeding — limit "+(onHw?100:60)+" km/h"); speedCool=25; overT=0; } } else overT=Math.max(0,overT-dt*2);

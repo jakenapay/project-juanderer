@@ -8,7 +8,7 @@
     "dev:jollibee": "vite --open /?skin=jollibee",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test --test-concurrency=1 test/parts.test.mjs test/brand.test.mjs test/smoke.test.mjs test/jobs.test.mjs test/billboards.test.mjs test/theme.test.mjs test/controls.test.mjs test/brand-config.test.mjs",
+    "test": "node --test --test-concurrency=1 test/parts.test.mjs test/brand.test.mjs test/smoke.test.mjs test/jobs.test.mjs test/billboards.test.mjs test/theme.test.mjs test/controls.test.mjs test/brand-config.test.mjs test/round.test.mjs",
     "test:unit": "node --test test/parts.test.mjs test/brand.test.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "typecheck:game": "tsc --noEmit -p tsconfig.game.json"

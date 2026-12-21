@@ -1,3 +1,4 @@
+  const _sf=new THREE.Vector3(), _sr=new THREE.Vector3(), _su=new THREE.Vector3(), _wup=new THREE.Vector3(0,1,0);   // shadow snapping (below)
   // =========================== TIME OF DAY + WEATHER ===========================
   // one in-game day = 12 real minutes; weather rotates every 2–4 game hours and blends smoothly
   const DAY_SEC=720, WX={clear:{cloud:0,rain:0,fog:0}, cloudy:{cloud:0.75,rain:0,fog:0.15}, rain:{cloud:1,rain:1,fog:0.35}, fog:{cloud:0.5,rain:0,fog:1}};
@@ -30,7 +31,7 @@
   let wxIconKey="";
   function updateEnv(dt){
     gameHour=(gameHour+dt*24/DAY_SEC)%24;
-    wxLeft-=dt*24/DAY_SEC; if(wxLeft<=0){ weather=pickWeather(); if(typeof radioWeather==="function") radioWeather(weather); wxLeft=2+Math.random()*2; }
+    wxLeft-=dt*24/DAY_SEC; if(wxLeft<=0){ weather=pickWeather(); wxLeft=2+Math.random()*2; }
     const T=WX[weather], k=Math.min(1,dt*0.12); for(const key in wx) wx[key]+=(T[key]-wx[key])*k;      // ~10 s blend between weathers
     const a=(gameHour-6)/24*Math.PI*2, e=Math.sin(a);                     // sun elevation: 0 at 6:00/18:00, 1 at noon
     const dayF=THREE.MathUtils.smoothstep(e,-0.16,0.2), duskF=Math.exp(-(((e-0.06)/0.14)**2))*(1-wx.cloud*0.7);
@@ -43,7 +44,12 @@
     scene.fog.near=(62-30*wx.fog-10*wx.rain)*fogMul; scene.fog.far=(138-60*wx.fog-24*wx.rain)*fogMul;   // fog thins the view but you can still see
     // sun by day, moon by night (same light, swung to the other side of the sky)
     const up=e>=0?1:-1, R=60, sx=Math.cos(a)*R*up, sy=Math.max(10,Math.abs(e)*R), sz=18;
-    sun.position.set(pos.x+sx,sy,pos.z+sz); sun.target.position.set(pos.x,0,pos.z);
+    // AI-CONTEXT(shadow-shimmer): the shadow box follows the bike in whole shadow-map texels (measured across the light's view),
+    // so shadow edges stay put on the ground instead of crawling and flickering while you ride
+    _sf.set(sx,sy,sz).normalize(); _sr.crossVectors(_sf,_wup).normalize(); _su.crossVectors(_sr,_sf);
+    const tx=(sun.shadow.camera.right-sun.shadow.camera.left)/sun.shadow.mapSize.x, ca=pos.x*_sr.x+pos.z*_sr.z, cb=pos.x*_su.x+pos.z*_su.z;
+    const da=Math.round(ca/tx)*tx-ca, db=Math.round(cb/tx)*tx-cb, cx=pos.x+_sr.x*da+_su.x*db, cy=_sr.y*da+_su.y*db, cz=pos.z+_sr.z*da+_su.z*db;
+    sun.position.set(cx+sx,cy+sy,cz+sz); sun.target.position.set(cx,cy,cz);
     _c.copy(MOON).lerp(SUN_DAY,dayF).lerp(SUN_DUSK,duskF*0.7); sun.color.copy(_c);
     sun.intensity=(dayF*1.05+(1-dayF)*0.2)*(1-0.6*wx.cloud);
     hemi.intensity=0.24+0.52*dayF-0.08*wx.rain; hemi.color.copy(HEMI_N).lerp(_c2.set(0xffffff),dayF).lerp(SUN_DUSK,duskF*0.35); hemi.groundColor.copy(G_N).lerp(G_DAY,dayF);

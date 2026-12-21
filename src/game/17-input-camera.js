@@ -26,12 +26,16 @@
   function hornUp(){ if(!hornHeld) return; try{ hornRelease(hornHeld); }catch(e){} hornHeld=null; }
   addEventListener("keyup",e=>{ if(e.code==="KeyZ") hornUp(); }); addEventListener("blur",hornUp);
   addEventListener("keydown",e=>{ if(e.repeat) return;
-    if(e.code==="KeyQ"){ sigLeft=!sigLeft; if(sigLeft) sigRight=false; }
-    else if(e.code==="KeyE"){ sigRight=!sigRight; if(sigRight) sigLeft=false; }
-    else if(e.code==="KeyX"){ hazard=!hazard; }
-    else if(e.code==="KeyZ"){ hornDown(); }
-    else if(e.code==="KeyC"){ headUser=!headOn; headOn=headUser; if(headGroup) headGroup.visible=headOn; toast("Headlights "+(headOn?"on":"off")); }
+    if(e.code==="KeyZ"){ hornDown(); }
   });
+  // AI-CONTEXT(auto-lights): the simplified game has no light keys or buttons. The lights are all automatic: the signal follows
+  // your steering (and stays on a moment after), the hazards flash while you're stopped at the pickup / drop-off,
+  // and the headlights come on at night and in bad weather (26-env-weather).
+  let sigUntil=0;   // real time, so a slow frame rate doesn't keep it on longer
+  function autoLights(dt,steer){
+    if(steer!==0 && Math.abs(speed)>2){ sigLeft=steer>0; sigRight=steer<0; sigUntil=performance.now()+800; }
+    else if(performance.now()>sigUntil){ sigLeft=sigRight=false; }
+    const T=jobTarget(); hazard=!!T && Math.abs(speed)<0.5 && Math.hypot(T.x-pos.x,T.z-pos.z)<14; }
 
   // ---- camera orbit (auto-chases when driving; idle attract-cam when parked & untouched) ----
   let revCamT=0, camYaw=Math.PI, camDist=21, camHeight=15, camDistEff=21;
@@ -51,7 +55,7 @@
   dom.addEventListener("pointerdown",e=>{ camPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(camPtrs.size===1){ dragging=true; lastX=e.clientX; lastY=e.clientY; } else { const [a,b]=[...camPtrs.values()]; pinchD=Math.hypot(a.x-b.x,a.y-b.y); }
     manualTimer=AUTO_DELAY; idleTimer=0; });
-  addEventListener("pointermove",e=>{ const p=camPtrs.get(e.pointerId); if(!p) return; p.x=e.clientX; p.y=e.clientY; if(photo.on) return;   // photo mode has its own camera
+  addEventListener("pointermove",e=>{ const p=camPtrs.get(e.pointerId); if(!p) return; p.x=e.clientX; p.y=e.clientY;
     if(camPtrs.size>=2){ const [a,b]=[...camPtrs.values()], d=Math.hypot(a.x-b.x,a.y-b.y); if(pinchD>20 && d>20) camDist=clamp(camDist*pinchD/d,8,40); pinchD=d; camTouched(); return; }
     if(!dragging) return; const dx=e.clientX-lastX, dy=e.clientY-lastY; lastX=e.clientX; lastY=e.clientY;
     camYaw-=dx*0.006; if(TOUCH) camYawOff=wrapA(camYawOff-dx*0.006);
