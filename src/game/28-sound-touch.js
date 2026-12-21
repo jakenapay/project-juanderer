@@ -104,7 +104,8 @@
 
   // =========================== TOUCH CONTROLS ===========================
   const TOUCH=(window.matchMedia&&matchMedia("(hover: none) and (pointer: coarse)").matches) || /[?&]touch=1/.test(location.search);
-  if(TOUCH){ document.body.classList.add("touch"); const tl=document.getElementById("touch"); tl.hidden=false;
+  if(TOUCH){ document.body.classList.add("touch"); document.getElementById("cash").after(document.getElementById("speedo"));   // phones: the speed sits in the top bar, after the points
+    const tl=document.getElementById("touch"); tl.hidden=false;
     for(const b of tl.querySelectorAll(".tb[data-k]")){ const code=b.dataset.k;
       const down=e=>{ e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(_){} b.classList.add("on"); dispatchEvent(new KeyboardEvent("keydown",{code})); audioInit(); };
       const up=e=>{ if(!b.classList.contains("on")) return; b.classList.remove("on"); dispatchEvent(new KeyboardEvent("keyup",{code})); };

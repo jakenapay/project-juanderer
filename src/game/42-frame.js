@@ -135,7 +135,7 @@
     updateDebris(dt);
     updateEnv(dt); updateFloats(dt); updateTrains(dt); updateRoadEvents(dt); updateJob(dt); updateCash(); keepCrowdInMap();   // no police, fines, homes or damage in the simplified game
     updateTutorial(dt);   // the guided first delivery (45-tutorial.js)
-    updateRound(dt);   // the 5:00 round clock (46-round.js)
+    updateRound(dt);   // the 3:00 round clock (46-round.js)
     tlT+=dt; updateLights(); updatePeds(dt);
     updateNPCs(dt);   // moving traffic
 

@@ -1,5 +1,5 @@
-// The round: a small 5:00 clock by the speedometer counts down, then "Time's up!" shows the round's results and Play again restarts it.
-// ?round=<seconds> shortens the round so this doesn't wait five minutes.
+// The round: a small 3:00 clock by the speedometer counts down, then "Time's up!" shows the round's results and Play again restarts it.
+// ?round=<seconds> shortens the round so this doesn't wait three minutes.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { launch, serve, openGame, baseSave, BRAND_ID } from "./helpers.mjs";
@@ -10,7 +10,7 @@ after(async () => { await browser?.close(); });
 
 const secs = t => { const m = /^(\d+):(\d\d)$/.exec(t.trim()); assert.ok(m, "m:ss, got " + t); return +m[1] * 60 + +m[2]; };
 
-test("the full round is 5:00, shown small by the speedometer, and counts down", { timeout: 120000 }, async () => {
+test("the full round is 3:00, shown small by the speedometer, and counts down", { timeout: 120000 }, async () => {
   const s = await serve("default");
   try {
     const { page, errors, snap, until } = await openGame(browser, s.url, { id: BRAND_ID.default, save: baseSave({ stats: { jobs: 4, earned: 900, fines: 0 } }) });
@@ -19,10 +19,10 @@ test("the full round is 5:00, shown small by the speedometer, and counts down", 
     const box = await el.boundingBox();
     assert.ok(box.height < 60 && box.width < 140, "small: " + JSON.stringify(box));
     const t0 = secs(await el.textContent());
-    assert.ok(t0 <= 300 && t0 > 200, "starts at (about) 5:00: " + t0);
-    await until(() => window.__snap().round.left < 300, null, 60000);   // the round starts on the first frame after the splash
+    assert.ok(t0 <= 180 && t0 > 120, "starts at (about) 3:00: " + t0);
+    await until(() => window.__snap().round.left < 180, null, 60000);   // the round starts on the first frame after the splash
     const v = await snap();
-    assert.ok(v.round.left <= 300 && !v.round.over);
+    assert.ok(v.round.left <= 180 && !v.round.over);
     assert.equal(v.points, 0, "a new round starts from 0 points");
     assert.equal(v.jobsDone, 0);
     await until(t => window.__snap().round.left < t - 1.5, v.round.left, 60000);
@@ -143,7 +143,7 @@ test("?round= only takes a whole number of seconds from 5 to 600", { timeout: 12
     for (const q of ["3", "abc", "9999", "-20", "1e3"]) {
       const { page, errors } = await openGame(browser, s.url + "?round=" + q, { id: BRAND_ID.default, save: baseSave() });
       const t = secs(await page.textContent("#roundTimer"));
-      assert.ok(t > 290 && t <= 300, q + " → " + t);
+      assert.ok(t > 170 && t <= 180, q + " → " + t);
       await page.close();
       assert.deepEqual(errors, []);
     }
@@ -170,8 +170,8 @@ test("first visit: a guided delivery with the clock paused and a leash, then Sta
     // the clock doesn't run during the tutorial
     await page.waitForTimeout(2500);
     v = await snap();
-    assert.equal(v.round.left, 300, "the round clock is paused");
-    assert.equal(await page.textContent("#roundTimer"), "5:00");
+    assert.equal(v.round.left, 180, "the round clock is paused");
+    assert.equal(await page.textContent("#roundTimer"), "3:00");
 
     // ride away from the pickup along the spawn street: the leash stops the bike at its edge
     const P = v.job.P, limit = v.tutorial.limit, side = Math.sign(v.pz - P.z) || 1, off = Math.abs(v.px - P.x);
@@ -192,17 +192,17 @@ test("first visit: a guided delivery with the clock paused and a leash, then Sta
     await until(() => !window.__snap().tutorial.warn, null, 30000);
     assert.equal(await page.textContent("#tutMsg"), "Now deliver it to the customer.");
     v = await snap();
-    assert.equal(v.round.left, 300, "still paused");
+    assert.equal(v.round.left, 180, "still paused");
 
     // deliver: the banner explains the scoring and the round, with a Start! button
     await page.evaluate(([x, z]) => window.__goTo(x, z), [v.job.D.x, v.job.D.z]);
     await until(() => window.__snap().tutorial.step === "explain", null, 30000);
     const text = await page.textContent("#tutBar");
     assert.match(text, /The faster you deliver, the more points you get \(up to 200\)/);
-    assert.match(text, /You have 5:00 to score as many points as you can/);
+    assert.match(text, /You have 3:00 to score as many points as you can/);
     assert.ok(await page.isVisible("#tutGo")); assert.ok(!(await page.isVisible("#tutSkip")));
     await page.waitForTimeout(1500);
-    assert.equal((await snap()).round.left, 300, "still paused while the card waits");
+    assert.equal((await snap()).round.left, 180, "still paused while the card waits");
 
     await page.click("#tutGo");
     await page.waitForSelector("#tutBar", { state: "hidden", timeout: 5000 });
@@ -223,7 +223,7 @@ test("first visit: Skip tutorial ends it and starts the clock; a returning visit
     const { page, errors, snap, until } = await openGame(browser, s.url, FIRST);
     await page.waitForSelector("#tutBar", { state: "visible", timeout: 10000 });
     await page.waitForTimeout(1500);
-    assert.equal((await snap()).round.left, 300);
+    assert.equal((await snap()).round.left, 180);
     await page.click("#tutSkip");
     await page.waitForSelector("#tutBar", { state: "hidden", timeout: 5000 });
     await until(() => window.__snap().round.left < 299, null, 60000);
@@ -235,7 +235,7 @@ test("first visit: Skip tutorial ends it and starts the clock; a returning visit
     const g = await openGame(browser, s.url, { ...FIRST, tutorialDone: true });
     assert.ok(!(await g.page.isVisible("#tutBar")), "no banner");
     assert.equal((await g.snap()).tutorial.step, null);
-    await g.until(() => window.__snap().round.left < 300, null, 60000);
+    await g.until(() => window.__snap().round.left < 180, null, 60000);
     await g.page.close();
     assert.deepEqual(g.errors, []);
   } finally { await s.close(); }

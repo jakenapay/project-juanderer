@@ -102,11 +102,12 @@
   function startJob(o){ if(!canCarry(o)){ toast("This job isn't on offer"); return; } endJob(); job=Object.assign({stage:"pickup",tLeft:o.time,startHealth:health},o);
     job.t0=typeof roundNow==="function"?roundNow():0;   // the round's play clock, for the end-of-round breakdown
     job.marker=jobMarker(o.P,o.type==="taxi"?"person":"parcel"); job.mats=job.marker.userData.mats||null;
-    gpsTo(o.P,pickTxt(o)); toast("New delivery! "+pickTxt(o)); }
+    gpsTo(o.P,pickTxt(o)); if(!document.body.classList.contains("touch")) toast("New delivery! "+pickTxt(o)); }   // phones: the job button already says it (one message, not two)
   function endJob(){ if(!job) return; if(job.marker){ scene.remove(job.marker); } job=null; storeSign.visible=false; guideArrow.visible=false; jobChip.hidden=true; document.body.classList.remove("hasjob"); if(gps&&gps.kind==="job") setGps(null); }
   function showJobRoute(){ const T=jobTarget(); if(!T) return; gpsTo(T, job.stage==="pickup"?pickTxt(job):dropTxt(job));
     toast("Route back to your "+(job.stage==="pickup"?"pickup":"drop-off")+" · "+fmtD(gps.len)); }
-  jobChip.addEventListener("click",showJobRoute);
+  // phones: a tap folds the banner down to just the package icon (and back), so it does not cover the road
+  jobChip.addEventListener("click",()=>{ if(document.body.classList.contains("touch")){ const m=jobChip.classList.toggle("mini"); jobChip.classList.remove("dot"); jobChip.setAttribute("aria-expanded",String(!m)); jobChip.title=m?"Show the job":"Hide the job"; } else showJobRoute(); });
   // AI-CONTEXT(simplified): auto-accept. With no job, a new one (of the brand's job types) starts after a short pause; retried until the city has a route for it
   let autoT=1.2;
   function autoJob(dt){ autoT-=dt; if(autoT>0) return; autoT=2;
@@ -127,9 +128,11 @@
         if(job.type==="parcel") job.marker=jobMarker(job.D,"person");   // someone at the house, out front to receive it
         updatePillion(); gpsTo(job.D,dropTxt(job)); toast((job.type==="taxi"?job.name+" hopped on":"Picked up")+" · "+fmtT(job.tLeft)+" to the drop-off"); }
       else { const sc=scoreFor(job), amt=sc.pts; if(typeof roundLog==="function") roundLog(job,sc);
+        // one short line: the speed tier is the news (the points already float up)
         earn(amt); stats.jobs++; floatMoney("+"+amt+" pts","#2f8a52");
-        toast("+"+amt+" pts · "+sc.label+" · "+(job.type==="taxi"?"Ride complete":"Delivered")+" · next delivery coming up"); endJob(); autoT=2.5; saveGame(); return; } }
+        toast(sc.label+" +"+amt); endJob(); autoT=2.5; saveGame(); return; } }
     jobChip.hidden=false; document.body.classList.add("hasjob"); document.getElementById("jcIcon").innerHTML=JOB_ICON[job.type];
+    if(job.seen!==job.stage){ job.seen=job.stage; if(jobChip.classList.contains("mini")) jobChip.classList.add("dot"); }   // red dot: something changed while folded
     const left=(gps&&gps.kind==="job")?gps.len:d, txt=(job.stage==="pickup"?pickTxt(job):dropTxt(job))+" · "+fmtD(left);
     if(jcTxt.textContent!==txt) jcTxt.textContent=txt;
     const tt=job.stage==="drop"?fmtT(job.tLeft):"≤"+job.pay+" pts"; if(jcTime.textContent!==tt) jcTime.textContent=tt; jcTime.classList.toggle("late",job.stage==="drop"&&job.tLeft<15);

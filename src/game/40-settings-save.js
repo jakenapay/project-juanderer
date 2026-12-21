@@ -77,6 +77,7 @@
     const ng=document.createElement("button"); ng.className="danger"; ng.type="button"; ng.textContent="Start a new game"; let armed=false;
     ng.addEventListener("click",()=>{ if(!armed){ armed=true; ng.textContent="Tap again to erase your save"; setTimeout(()=>{ armed=false; ng.textContent="Start a new game"; },3500); return; }
       try{ localStorage.removeItem(SAVE_KEY); }catch(e){} noSave=true; location.reload(); });
+    dispatchEvent(new CustomEvent("settings-render",{detail:box}));   // src/skins.ts adds its "Skin" row here
     box.appendChild(ng); }
 
   // =========================== SAVE / LOAD ===========================

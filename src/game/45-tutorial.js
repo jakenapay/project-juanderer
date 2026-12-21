@@ -1,5 +1,5 @@
   // ---- tutorial: on the first visit the first delivery is a guided one. A banner says what to do, the round clock waits,
-  // and the bike is kept on track until it's done (or skipped). Then "Start!" begins the real 5:00 round ----
+  // and the bike is kept on track until it's done (or skipped). Then "Start!" begins the real 3:00 round ----
   const TUT_KEY=BK("tutorial_done");
   const tutBar=document.getElementById("tutBar"), tutMsg=document.getElementById("tutMsg"), tutSub=document.getElementById("tutSub"),
     tutSkip=document.getElementById("tutSkip"), tutGo=document.getElementById("tutGo");

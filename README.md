@@ -1,7 +1,7 @@
 # White-label motorcycle rider game
 
 ## Overview
-A 3D game in an endless procedural city, built with TypeScript, Vite and Three.js r128. The player is a motorcycle rider: a delivery starts on its own, you pick it up at the store (a beam of light marks it, and an arrow by your bike points the way), deliver it to the house, and score points: 100 per delivery plus a speed bonus by how much of the drop-off timer is left (half or more +100, a quarter or more +50, late scores 50 in total). Each round lasts 5 minutes (a small clock by the speedometer); then a results card shows the round's deliveries, points and best score. On the first visit there is no tutorial card: the first delivery is a guided one, with a banner saying what to do ("Go to {brand name} and pick up the food.", then "Now deliver it to the customer."), the clock paused and the bike kept within about 60 m of the way there. A banner button skips it; after the delivery a short note on scoring and a Start! button begin the real round. No fuel, hunger, damage, shops or police.
+A 3D game in an endless procedural city, built with TypeScript, Vite and Three.js r128. The player is a motorcycle rider: a delivery starts on its own, you pick it up at the store (a beam of light marks it, and an arrow by your bike points the way), deliver it to the house, and score points: 100 per delivery plus a speed bonus by how much of the drop-off timer is left (half or more +100, a quarter or more +50, late scores 50 in total). Each round lasts 3 minutes (a small clock by the speedometer); then a results card shows the round's deliveries, points and best score. On the first visit there is no tutorial card: the first delivery is a guided one, with a banner saying what to do ("Go to {brand name} and pick up the food.", then "Now deliver it to the customer."), the clock paused and the bike kept within about 60 m of the way there. A banner button skips it; after the delivery a short note on scoring and a Start! button begin the real round. No fuel, hunger, damage, shops or police.
 
 Everything a client would rebrand comes from one file, `brand.json`: name, logo, colours of the rider, bike, delivery box, houses and UI, billboards with the client's ads, and which of the two services the game offers. The client's images sit next to it in `public/brand/`.
 
@@ -227,7 +227,7 @@ One `npm run dev` (or one build) can serve several brands, switched at runtime:
 | `/` | `brand.json` (the default) |
 | `/?skin=jollibee` | `brands/jollibee/brand.json` |
 
-An unknown name shows the default. A "Skin: Default → Jollibee" button at the top right reloads the page on the next skin; it's hidden when there's only the default.
+An unknown name shows the default. A "Skin" row in Settings ("Default → Jollibee") reloads the page on the next skin; it's hidden when there's only the default.
 
 **Add a skin:**
 1. Create `brands/<name>/brand.json`. The name is lowercase letters, digits and `-`. It takes the same settings as `brand.json`.

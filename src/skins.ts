@@ -21,27 +21,32 @@ function label(name: string): string {
   return typeof brandName === "string" && brandName.trim() ? brandName.trim() : name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-// a pill at the top right, under #hint: "Skin: Default → Jollibee". A click reloads on the next skin
+// a "Skin" row in Settings: "Default → Jollibee". A click reloads on the next skin.
+// The game rebuilds Settings each time it opens and fires "settings-render" with the panel (40-settings-save.js)
 export function mountSkinSwitch(active: string): void {
   const names = Object.keys(SKINS);
   if (names.length < 2) return;
   const next = names[(names.indexOf(active) + 1) % names.length];
-  const button = document.createElement("button");
-  button.type = "button";
-  button.id = "skinSwitch";
-  button.className = "panel";
-  button.textContent = `Skin: ${label(active)} → ${label(next)}`;
-  button.title = "Switch the demo skin (reloads the page)";
-  Object.assign(button.style, {
-    position: "fixed", top: "calc(env(safe-area-inset-top, 0px) + 56px)", right: "16px", zIndex: "11",
-    padding: "7px 13px", borderRadius: "999px", font: "inherit", fontSize: "12px", fontWeight: "700",
-    color: "var(--ink)", cursor: "pointer",
+  addEventListener("settings-render", (e: Event) => {
+    const box = (e as CustomEvent<HTMLElement>).detail;
+    const head = document.createElement("div");
+    head.className = "set-head";
+    head.textContent = "Skin";
+    const row = document.createElement("div");
+    row.className = "set-row";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "skinSwitch";
+    button.className = "set-reload";
+    button.textContent = `${label(active)} → ${label(next)}`;
+    button.title = "Switch the demo skin (reloads the page)";
+    button.addEventListener("click", () => {
+      const url = new URL(location.href);
+      if (next === DEFAULT_SKIN) url.searchParams.delete("skin");
+      else url.searchParams.set("skin", next);
+      location.assign(url.toString());
+    });
+    row.appendChild(button);
+    box.append(head, row);
   });
-  button.addEventListener("click", () => {
-    const url = new URL(location.href);
-    if (next === DEFAULT_SKIN) url.searchParams.delete("skin");
-    else url.searchParams.set("skin", next);
-    location.assign(url.toString());
-  });
-  document.body.appendChild(button);
 }

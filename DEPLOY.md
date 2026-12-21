@@ -71,7 +71,7 @@ pipelines:
 ## Check after deploy
 1. Open `/`: the title and loading screen say **City Rider**.
 2. Open `/?skin=jollibee`: the title says **Jollibee** and the logo shows.
-3. The "Skin: …" button at the top right switches between them.
+3. Menu → Settings → Skin switches between them.
 4. Browser console (F12): no red errors, no `[brand]` warnings.
 
 ## Don't upload

@@ -1,6 +1,6 @@
-  // ---- the round: 5:00 to score as many points as you can, then a "Time's up!" card with the best score ----
-  // AI-CONTEXT(round): ?round=<seconds> (5..600) shortens the round, so the tests don't wait five minutes. Anything else is ignored
-  const ROUND_LEN=(()=>{ const v=new URLSearchParams(location.search).get("round"); if(!v||!/^\d{1,3}$/.test(v)) return 300; const n=parseInt(v,10); return n>=5&&n<=600?n:300; })();
+  // ---- the round: 3:00 to score as many points as you can, then a "Time's up!" card with the best score ----
+  // AI-CONTEXT(round): ?round=<seconds> (5..600) shortens the round, so the tests don't wait three minutes. Anything else is ignored
+  const ROUND_LEN=(()=>{ const v=new URLSearchParams(location.search).get("round"); if(!v||!/^\d{1,3}$/.test(v)) return 180; const n=parseInt(v,10); return n>=5&&n<=600?n:180; })();
   const ROUND_KEY=BK("round_best");
   const rnd={on:false,over:false,free:false,left:ROUND_LEN,shown:""};
   const rtEl=document.getElementById("roundTimer"), reEl=document.getElementById("roundEnd"), reAgain=document.getElementById("reAgain"),

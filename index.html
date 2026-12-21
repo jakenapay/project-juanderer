@@ -67,8 +67,8 @@
   </div>
 
   <div id="gauges">
-  <div id="roundTimer" class="panel" title="Time left in this round" aria-label="Time left" role="timer">5:00</div>
-  <button id="roundPill" class="panel" type="button" hidden title="Start a new 5:00 round">Play again</button>
+  <div id="roundTimer" class="panel" title="Time left in this round" aria-label="Time left" role="timer">3:00</div>
+  <button id="roundPill" class="panel" type="button" hidden title="Start a new 3:00 round">Play again</button>
   <button id="speedo" class="panel" type="button" title="Switch km/h / mph" aria-label="Speed — tap to switch units"><span id="spdVal">0</span><span id="spdUnit">km/h</span></button>
   <div id="gcol" hidden>
   <div id="hunger" class="panel" title="Rider hunger — eat at a convenience store or restaurant">
@@ -122,8 +122,8 @@
   <div id="tJoy" aria-label="Joystick: push up to go, down to brake, sideways to steer"><div id="tJoyKnob"></div></div>
   <div id="tSteer"><button class="tb" data-k="KeyA" aria-label="Steer left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="tb" data-k="KeyD" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  <div id="tActs"><button class="tb" data-k="Space">Drift</button><button class="tb" data-k="KeyZ">Horn</button></div>
-  <div id="tPedals"><button id="tBrake" class="tb" data-k="KeyS">Brake</button><button id="tGas" class="tb" data-k="KeyW">Gas</button></div>
+  <div id="tActs"><button class="tb" data-k="Space" aria-label="Drift" title="Drift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17c3 0 4-10 9-10 3 0 5 2 5 4"/><path d="M16 9l3 2 1.5-3.2"/><path d="M3 21h6M12 21h4"/></svg></button><button class="tb" data-k="KeyZ" aria-label="Horn" title="Horn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10H3z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div>
+  <div id="tPedals"><button id="tBrake" class="tb" data-k="KeyS" aria-label="Brake" title="Brake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="10" rx="2.5"/><path d="M8 11.5h8M8 14.5h8"/><path d="M12 8V4"/></svg></button><button id="tGas" class="tb" data-k="KeyW" aria-label="Gas" title="Gas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7.5" y="3" width="9" height="17" rx="2.5"/><path d="M10 7h4M10 10.5h4M10 14h4"/><path d="M12 20v2"/></svg></button></div>
 </div>
 
 <script src="/vendor/three.min.js"></script>

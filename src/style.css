@@ -54,6 +54,8 @@
   body.touch #hint{display:none;}
   /* the job banner sits in the gap between the dock (left) and the action buttons (right) so nothing overlaps */
   body.touch #jobChip{top:auto;left:112px;transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 106px);max-width:calc(100vw - 112px - 84px);font-size:11px;padding:6px 10px;}
+  body.touch #jobChip.mini{padding:6px 8px;gap:0;} body.touch #jobChip.mini #jcTxt,body.touch #jobChip.mini #jcTime{display:none;}
+  body.touch #jobChip.mini.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#e5252a;border:2px solid #fff;}
   body.touch #mini{width:118px;height:118px;} body.touch #gpsInfo{max-width:118px;} body.touch .gps{height:26px;}
   body.touch #mapWrap{top:calc(env(safe-area-inset-top,0px) + 56px);margin:0 12px;} body.touch #clock{margin:12px;}
   @media (max-width:560px){ #mini{width:118px;height:118px;} #gpsInfo{max-width:118px;} }
@@ -64,7 +66,7 @@
   #jobChip svg{width:19px;height:19px;color:var(--accent-ink);flex:0 0 auto;} #jcTxt{overflow:hidden;text-overflow:ellipsis;}
   #jcTime{font-family:"Fredoka","Nunito Sans",sans-serif;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--accent-ink);}
   #jcTime.late{color:#c4413a;}
-  #clkTime{font-family:"Fredoka","Nunito Sans",sans-serif;font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;min-width:44px;}
+  #clkTime{display:none;font-family:"Fredoka","Nunito Sans",sans-serif;font-size:16px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;min-width:44px;}
 
   /* bottom-left cluster: keyboard toggle + collapsible controls */
   #dock{position:absolute;left:0;bottom:env(safe-area-inset-bottom,0);margin:16px;}
@@ -280,7 +282,7 @@
     background:rgba(255,255,255,.95);border-radius:20px;box-shadow:0 18px 50px rgba(43,47,69,.28);}
 
   /* ---- phones: lights row (signals · hazards · headlights · reset view), joystick, tidier action buttons ---- */
-  body.touch{--stackB:182px;}
+  body.touch{--stackB:138px;}
   body.touch.joy{--stackB:206px;}
   /* the row sits above the Gas pedal's top and stops short of the action column, so on narrow phones the buttons shrink
      (down to ~30 px) instead of running into Tow / Horn / Gas */
@@ -336,6 +338,39 @@
     body.touch #fuelHint{top:calc(env(safe-area-inset-top,0px) + 96px);}
     body.touch #apToast{top:calc(env(safe-area-inset-top,0px) + 140px);}
   }
+
+  /* phones upright: one column on the left, bottom up: job (package) → camera reset, both 42 px like the menu button.
+     --dockB is the column's bottom edge */
+  @media (orientation:portrait){
+    body.touch{--dockB:128px;--jobH:0px;} body.touch.joy{--dockB:152px;}
+    body.touch{--stackB:calc(var(--dockB) + 50px);}   /* other messages sit above the job button, never on it */
+    /* the job button opens to the full width with the whole text (up to 3 lines) and folds back to the 42 px icon, both animated */
+    body.touch #jobChip{left:12px;right:auto;transform:none;margin:0;bottom:calc(env(safe-area-inset-bottom,0px) + var(--dockB));
+      width:calc(100vw - 94px);max-width:none;min-height:42px;max-height:72px;box-sizing:border-box;border-radius:12px;padding:0 12px 0 10.5px;gap:9px;
+      overflow:hidden;white-space:normal;justify-content:flex-start;transition:width .32s cubic-bezier(.3,.7,.2,1),max-height .32s cubic-bezier(.3,.7,.2,1);}
+    body.touch #jobChip #jcTxt{flex:1 1 0;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;text-align:left;line-height:1.25;padding:5px 0;}
+    body.touch #jobChip #jcTime{flex:0 0 auto;text-align:right;white-space:nowrap;}
+    body.touch #jobChip #jcTxt,body.touch #jobChip #jcTime{display:block;opacity:1;transition:opacity .2s ease .1s;}
+    body.touch #jobChip.mini{width:42px;max-height:42px;padding:0 10.5px;}
+    body.touch #jobChip.mini #jcTxt,body.touch #jobChip.mini #jcTime{display:block;opacity:0;transition:opacity .08s;}
+    body.touch #jobChip.mini.dot::after{top:3px;right:3px;}
+    body.touch #jobChip svg{width:21px;height:21px;}
+    body.touch #camReset{position:fixed;left:12px;margin:0;bottom:calc(env(safe-area-inset-bottom,0px) + var(--dockB) + 50px);width:42px;height:42px;max-width:none;}
+  }
+  #tActs .tb svg{width:24px;height:24px;} #tPedals .tb svg{width:32px;height:32px;}
+
+  /* phones: the menu button sits at the top right, with the speed (and the last-30 s timer) under it */
+  body.touch #dock{top:calc(env(safe-area-inset-top,0px) + 12px)!important;bottom:auto!important;left:auto!important;right:0;margin:0 12px!important;}
+  body.touch #gauges{top:calc(env(safe-area-inset-top,0px) + 62px);}
+
+  /* phones: the speedometer lives in the top bar (moved there by 28-sound-touch.js), as plain text with a divider like the points */
+  body.touch #clock #speedo{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0;min-width:0;
+    padding:0 0 0 10px;margin:0;border-left:1px solid var(--panel-brd);gap:3px;}
+  body.touch #clock #spdVal{min-width:0;}
+  /* phones: points, speed and fps in one size on one line */
+  body.touch #clock{align-items:center;} body.touch #clock #speedo{align-self:center;} body.touch #clock #wxIcon{display:flex;align-items:center;}
+  body.touch #clock #cash,body.touch #clock #spdVal,body.touch #clock #spdUnit,body.touch #clock #fpsVal{font:600 14px/1 "Fredoka","Nunito Sans",sans-serif;letter-spacing:0;}
+  body.touch #clock #speedo{align-items:center;gap:4px;} body.touch #clock #spdUnit,body.touch #clock #fpsVal{color:var(--muted);}
 
   /* brand: loading splash (filled in from BRAND, fades as the game starts), the name at the top of the menu */
   #splash{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:var(--sky);color:var(--ink);pointer-events:none;transition:opacity .35s ease;}
